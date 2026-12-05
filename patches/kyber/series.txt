@@ -4,7 +4,6 @@
 identity.patch
 private-defaults.patch
 updater.patch
-preferences-without-pref-pane.patch
 ublock-bundled.patch
 per-user-install.patch
 installer-title.patch
@@ -19,7 +18,6 @@ welcome-tab.patch
 license-notices.patch
 ui-names.patch
 hide-sync-pane.patch
-fix-bool-settings.patch
 preferences-style.patch
 private-browsing-logo.patch
 newtab-fonts.patch

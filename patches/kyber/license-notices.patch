@@ -1,12 +1,13 @@
 diff --git a/browser/base/content/overrides/app-license.html b/browser/base/content/overrides/app-license.html
+index ce4cc43..c69f2a4 100644
 --- a/browser/base/content/overrides/app-license.html
 +++ b/browser/base/content/overrides/app-license.html
-@@ -2,7 +2,21 @@
+@@ -2,11 +2,21 @@
     - License, v. 2.0. If a copy of the MPL was not distributed with this
     - file, You can obtain one at http://mozilla.org/MPL/2.0/.  -->
  <p>
--  <b>Binaries</b> of this product have been made available to you by the
--  <a href="http://www.mozilla.org/">Mozilla Project</a> under the Mozilla Public
+-  <b>Binaries</b> of this product have been made available to you by
+-  <a href="https://www.mozilla.org/">Mozilla</a> under the Mozilla Public
 -  License 2.0 (MPL). <a href="about:rights">Know your rights</a>.
 +  <b>Binaries</b> of this product are built by the Kyber Fox project from the
 +  source code of <a href="https://www.firefox.com/">Mozilla Firefox</a>, with
@@ -14,9 +15,11 @@ diff --git a/browser/base/content/overrides/app-license.html b/browser/base/cont
 +  Mozilla Public License 2.0 (MPL). <a href="about:rights">Know your rights</a>.
 +  Kyber Fox is not made or endorsed by Mozilla.
  </p>
-+<p>
+ <p>
+-  Mozilla would like to thank everyone who contributed to this product, whether
+-  directly or through their work on the open source projects it builds upon.
 +  Kyber Fox also ships these pieces, with the licenses listed below:
-+</p>
+ </p>
 +<ul>
 +  <li><a href="#ublock-origin">uBlock Origin</a>, by Raymond Hill (GPL-3.0).
 +    Source code: <a href="https://github.com/gorhill/uBlock">https://github.com/gorhill/uBlock</a></li>

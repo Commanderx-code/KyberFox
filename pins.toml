@@ -1,29 +1,29 @@
 # Pinned inputs. Every download is verified against these values.
 
 [firefox]
-version = "161.0"
-sha256 = "c649de11e4dc6266bc905ce4b33eb8672a1947c2e210ec53dce285cb86296a5a"
+version = "161.0.1"
+sha256 = "6b87d451c34a5d9887ba8943fd422b41178c0ec8e7fe5e06e96a9d7689947967"
 
 [librewolf]
 # Tag in https://codeberg.org/librewolf/source. The commit is what is trusted;
 # a tag can move.
-ref = "159.0-1"
-commit = "5f66bd1a952b0892227388e760adddc0487c8578"
+ref = "161.0.1-1"
+commit = "20ab89daf0db65407314a4da4f3d02b92f983864"
 
 [ublock]
-version = "1.75.4"
-sha256 = "e2df503cce7cf5069130618c349695f62bdddb9eb8c189156d027269ae4ae267"
+version = "1.77.4"
+sha256 = "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a"
 
 [kyber]
 # Build counter for this Firefox version. The displayed version is
 # <firefox version>-<build>, for example 159.0-1.
-build = 9
-# Skins by Godiesc (MPL-2.0). gx_commit is the tagged release v.12.5 (2026-10-26), the
-# newest release before the Firefox 160 fixes. one_commit is the head ("Quick fixes for
-# Firefox v.158"); the repo has no later commit. Both are re-vendored with
+build = 1
+# Skins by Godiesc (MPL-2.0). gx_commit is the tagged release v.12.7 (2026-11-24),
+# "FirefoxGX_Release_v.161". one_commit is the head ("Bug fixes for Firefox v.160",
+# 2026-11-08); the repo has no later commit. Both are re-vendored with
 # python -m tools.vendor_skins.
-gx_commit = "1d2bbf2e27dcf56f72f9cd974dfd271159b37ae8"
-one_commit = "8dae8be19f690317a97a608c408f82751ed040be"
+gx_commit = "ad6ca0cd03458d645121df260454ec3e52138edc"
+one_commit = "95086ef03388e13a9e626c910a684721551b9ec3"
 
 [fonts]
 # Sora and Inter (SIL Open Font License 1.1) for the Kyber pages, from the

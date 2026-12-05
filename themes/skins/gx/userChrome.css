@@ -1,4 +1,4 @@
-/* Vendored at upstream commit 1d2bbf2e27dcf56f72f9cd974dfd271159b37ae8 (MPL-2.0, see LICENSE and
+/* Vendored at upstream commit ad6ca0cd03458d645121df260454ec3e52138edc (MPL-2.0, see LICENSE and
    themes/NOTICES.md). The import tree is flattened and limited to
    chrome:// documents. */
 @-moz-document url-prefix("chrome://") {
@@ -47,7 +47,7 @@
   ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
   --tab-border-color-selected: var(--general-color) !important;                                       /* Selected tab border color */
   /*--tab-text-color-selected: var(--red) !important;                                                 /* tab_selected text color */
-  --tab-loading-fill: var(--general-color) !important;                                                /* Dot color when page loads */
+  /*--tab-icon-fill-loading: var(--general-color) !important;                                         /* Dot color when page loads */
   --tab-background-color-hover: var(--color-accent-primary-xsmall) !important;                        /* Tab background when 'hover' */
   --tab-background-color-selected: var(--toolbar-background-color) !important;                        /* tab-selected background color - Fix 'flash' bug when add tab 'hover' transition
                                                                                                        - test in theme with images - theme with colored tab selected */
@@ -256,14 +256,14 @@
     --color-accent-primary: var(--general-color) !important;                                            /* Accent color */
     --tab-group-line-thickness: var(--my-group-line-thickness) !important;                              /* Tab-group line width */
     --my-classic-sound-icon-margin: calc(var(--tab-group-line-thickness) + 1px);                        /* Variable used for 'classic-sound-icon' feature */
-    --tab-group-label-padding: 4px !important;                                                          /* Group label padding inline */
+    --tab-group-label-padding: 5px !important;                                                          /* Group label padding inline */
     --tab-group-background-color: lch(from 
       var(--tab-group-color) l c h / 12%) !important;                                                   /* Group Background */
     
     /* Need to duplicate some variable */
     --tab-border-color-selected: var(--general-color) !important;                                       /* Selected tab border color */
     --tab-background-color-hover: var(--color-accent-primary-xsmall) !important;                        /* Tab background when 'hover' */
-    --tab-loading-fill: var(--tab-selected-outline-color) !important;                                   /* Dot color when page loads */
+    --tab-icon-fill-loading: var(--general-color) !important;                                           /* Dot color when page loads */
     
     /* These variables from 'ogx_root-personal.css' are also needed here */
     --color-accent-primary-xsmall: color-mix(in srgb, transparent 75%, var(--color-accent-primary));                        /* Button background color smaller */
@@ -353,17 +353,19 @@
 
 /* __________________________________ Colors when the theme selected is 'System theme - dark/light/automatic' __________________________________ 
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
-:root:is([theme-in-app], :not([lwtheme])), :host {
+:root:is([theme-in-app], 
+:not([lwtheme])), 
+:host {
   @layer tokens-browser-theme-nova {
     @media not ((forced-colors) or (-moz-native-theme)) {
       --lwt-accent-color: light-dark(#f9f9f9, #09080d) !important;                                                          /* Frame */
       --toolbar-background-color: light-dark(#f4f2f7, #120f19) !important;                                                  /* Toolbar */
       --panel-background-color: light-dark(#f4f2f7, #1c1726) !important;                                                    /* Popup */
       --toolbar-field-background-color-focus: light-dark(#f4f2f7, #2b2640) !important;                                      /* Urlbar focus */
-      --toolbarbutton-icon-fill-attention: var(--fuchsia) !important;                                                       /* Accent color */
-      --tab-border-color-accent: transparent !important;
-      --tab-background-color: transparent !important;
-      --toolbox-background-image: linear-gradient(to right, var(--lwt-accent-color), var(--lwt-accent-color)) !important;
+      --toolbarbutton-icon-fill-attention: unset !important;                                                                /* Remove */
+      --tab-border-color-accent: transparent !important;                                                                    /* Remove styles for default gradient themes */
+      --tab-background-color: transparent !important;                                                                       /* Remove styles for default gradient themes */
+      --toolbox-background-image: linear-gradient(to right, var(--lwt-accent-color), var(--lwt-accent-color)) !important;   /* Remove styles for default gradient themes */
     }
   }
 }
@@ -603,6 +605,18 @@
 
 /* ______________________________________________ Tabs groups styles ______________________________________________
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
+/* Tab groups icons in 'all tabs' button \
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
+.tab-group-icon.tab-group-icon {
+    list-style-image: url("chrome://kyberfox/content/themes/skins/gx/icons/tab-group-chicklet.svg") !important;
+    --menuitem-icon: url("chrome://kyberfox/content/themes/skins/gx/icons/tab-group-chicklet.svg") !important;
+}
+
+/* Tab groups icons into 'hamburger menu' \
+¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
+.tab-group-row-icon {
+    content: url("chrome://kyberfox/content/themes/skins/gx/icons/tab-group-chicklet.svg") !important;
+}
 
 /* Styles when creating a group by dragging a tab \
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
@@ -677,16 +691,18 @@ tab-group {
     /* Tab group 'label' style \
     ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
     .tab-group-label {
-        line-height: calc(var(--tab-height-personal) - 14px) !important;
-        min-width: calc(var(--tab-height-personal) - 14px) !important;
+        line-height: calc(var(--tab-height-personal) - 12px) !important;
+        min-width: calc(var(--tab-height-personal) - 12px) !important;
         background-color: lch(from var(--tab-group-color) l c h / 90%) !important;
-        border-radius: calc(var(--tab-group-label-size) / 3) !important;
-        border-end-start-radius: 3px !important;
-        border-radius: calc(var(--border-radius-urlbar-personal) - 3px) !important;
+        border-radius: var(--border-radius-urlbar-personal) !important;
         outline: 1px solid transparent !important;
         outline-offset: -1px !important;
         transition: outline 0.1s ease-in-out, box-shadow 0.1s ease-in-out !important;
         box-shadow: inset 0 0 0 1px var(--tab-group-line-color) !important;
+        
+        @media (not -moz-pref("firefoxgx.tab-shapes")), -moz-pref("sidebar.verticalTabs") {
+            corner-shape: bevel !important;
+        }
 
         /* Group Label 'hover' effect */
         &:hover {
@@ -1022,16 +1038,20 @@ tab-group {
 
 /* Remove unnecessary background to show the theme image \
 ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
-#browser, .browserContainer {
-    --content-area-start-radius: 0px !important;    /* Web content roundness - test it with revamp + bookmarks 'open' */
-    background-color: transparent !important;
-    box-shadow: none !important;                /* Remove unwanted shadow when using 'revamp' */
-    border-block-start-width: 0px !important;   /* Remove unwanted border in 'browserContainer' */
+#browser, 
+.browserContainer {
+    background: transparent !important;
 }
 
-/* Sidebar-box background the same as the web content  */
-#tabbrowser-tabpanels {
+/* Web content background the same as the sidebar content  */
+#tabbrowser-tabbox {
     background-color: var(--toolbar-background-color) !important;
+}
+
+/* Remove transition for web content and sidebar content - bug fix: duplicated background color while transition */
+#tabbrowser-tabbox,
+#sidebar-box {
+  view-transition-name: unset !important;
 }
 
 /* Wallpaper for some 'about:' pages \
@@ -1204,7 +1224,6 @@ moz-card {
     max-width: none !important;
     min-width: 1px !important;
     border-radius: 0px !important;
-    box-shadow: 0 -1px var(--my-content-border-color) !important;
     /* Other styles */
     overflow-x: hidden !important;
     padding-block-end: 0px !important;
@@ -1262,19 +1281,15 @@ moz-card {
 
 @media -moz-pref("sidebar.revamp") {
     
-    /* Remove duplicate background */
-    #sidebar-box {
-        background-color: transparent !important;
-    }
-    
     /* Remove unwanted sidebar styles */
     #sidebar {
-        --sidebar-border-color: transparent !important;
-        --content-area-shadow: none !important;
+        /*--sidebar-border-color: transparent !important;/**/
+        --sidebar-background-color: transparent !important;
+        /*--content-area-shadow: none !important;/**/
     }
     
     /* Style of sidebar header */
-    #webextpanels-window #sidebar-panel-header {
+    #sidebar-panel-header {
         --button-size-icon: 24px !important;
         --button-min-height: var(--button-size-icon) !important;
         margin-block: 0px !important;
@@ -1289,15 +1304,17 @@ moz-card {
         }
     }
     
+    /* Combobox & close button */
+    .switcher-button,
+    moz-button[data-l10n-id="sidebar-panel-header-close-button"] {
+        &:hover {
+            color: contrast-color(var(--color-accent-primary-hover)) !important;
+        }
+    }
+    
     .sidebar-panel-heading {
         margin-block: 4px !important;
         font-size: unset !important;
-    }
-
-    /* Remove extra margin of sidebar header */
-    #sidebar-panel-header {
-        margin-block: 0px !important;
-        padding-block: 0px !important;
     }
     
     .sidebar-splitter {
@@ -3796,6 +3813,7 @@ toolbarbutton.subviewbutton:not([disabled], [open], .subviewbutton-back, .unifie
 .navigable.subviewbutton:not([disabled], [open]):is(:hover),
 menu.subviewbutton:not([disabled])[_moz-menuhover], 
 menuitem.subviewbutton:not([disabled])[_moz-menuhover], 
+tab-groups-list>.subviewbutton:hover,
 .widget-overflow-list .toolbarbutton-1:not([disabled], [open]):is(:hover), 
 .toolbaritem-combined-buttons:is(:not([cui-areatype="toolbar"]), [overflowedItem="true"]) > toolbarbutton:not([disabled], [open]):is(:hover),
 #downloadsListBox > richlistitem[state="1"][exists].hoveringMainArea:hover {
@@ -3814,6 +3832,7 @@ toolbarbutton.subviewbutton:not([disabled], .subviewbutton-back,.unified-extensi
 .navigable.subviewbutton:not([disabled]):is(:active, [open]), 
 menu.subviewbutton:not([disabled])[_moz-menuactive], .panel-banner-item:hover, 
 menuitem.subviewbutton:not([disabled])[_moz-menuactive], 
+tab-groups-list>.subviewbutton>:active,
 .widget-overflow-list .toolbarbutton-1:not([disabled]):is(:active, [open]), 
 .toolbaritem-combined-buttons:is(:not([cui-areatype="toolbar"]), [overflowedItem="true"]) > toolbarbutton:not([disabled]):is(:active, [open]),
 #downloadsListBox > richlistitem[state="1"][exists].hoveringMainArea:active {
@@ -4741,7 +4760,9 @@ treechildren::-moz-tree-cell-text(selected) {
 #PersonalToolbar {
     --toolbarbutton-background-color-hover: var(--toolbarbutton-hover-personal) !important; 
     --toolbarbutton-icon-fill: var(--toolbar-text-color) !important;
+    --bookmark-block-padding: 3px !important;
     text-shadow: none !important;
+    padding-block-end: 2px !important;
 }
 
 :root:is([lwtheme-image],[style*="--lwt-additional-images"]) #PersonalToolbar {
@@ -6496,6 +6517,10 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
   #appMenu-history-button {
     list-style-image: url("chrome://browser/skin/history.svg") !important;
   }
+  
+  #appMenu-tab-groups-button {
+    list-style-image: url("chrome://kyberfox/content/themes/skins/gx/icons/tab-groups.svg") !important;
+  }
 
   #appMenu-downloads-button {
     list-style-image: url("chrome://browser/skin/downloads/downloads.svg") !important;
@@ -6883,7 +6908,7 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
   }
   
   #allTabsMenu-groupsViewShowMore {
-    list-style-image: url("chrome://kyberfox/content/themes/skins/gx/icons/send-tab-to-group.svg") !important;
+    list-style-image: url("chrome://kyberfox/content/themes/skins/gx/icons/tab-groups.svg") !important;
   }
   
   #allTabsMenu-viewAllTabs {
@@ -9862,7 +9887,7 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
             transparent calc(var(--my-vertical-toolbar-width) - 1px),
             var(--general-color) calc(var(--my-vertical-toolbar-width) - 1px) 70%, transparent) 1 !important;
         -moz-window-dragging: drag !important;
-        z-index: 3 !important;  /* Test it only with revamp */
+        /*z-index: 3 !important;  /* Test it only with revamp */
         
         /* For 'oneline' + 'window controls' on right */
         @media -moz-pref("firefoxgx.oneline") and ((not -moz-pref("sidebar.verticalTabs")) and (not -moz-pref("firefoxgx.tree-tabs")) and (not -moz-pref("firefoxgx.left-sidebar")))
@@ -9875,61 +9900,6 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
             /* Remove height of menubar cause the layout hide the toolbar buttons (sidebar button to expand/collapse sidebar ) */
             --my-left-window-controls-bottom-space: 0px !important;
             /*--menubar-height-personal: 0px !important; /* Test with menubar on */
-        }
-        
-        /* Sidebar top border \
-        ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
-        sidebar-main {
-            &::after {
-                content: ''; height: 0 !important; width: 100vw !important; 
-                position: absolute !important; top: 0 !important;
-                border-block-start: 1px solid transparent !important;
-                border-image: linear-gradient(to right, transparent var(--my-vertical-toolbar-width), 
-                    var(--general-color) var(--my-vertical-toolbar-width)) 1 !important;
-                
-                /* Remove separator when using personal 'expand-on-hover' */
-                @media -moz-pref("firefoxgx.verticalTabs-expandOnHover") and  -moz-pref("firefoxgx.left-sidebar") {
-                    display: none !important;
-                }
-            }
-            
-            /* Separator style - sidebar on right */
-            &[sidebar-positionend]::after {
-                width: 100% !important;
-                border-image: var(--my-separator-border-style1) !important;/**/
-                
-                @media -moz-pref("firefoxgx.verticalTabs-expandOnHover") {
-                    display: none !important;
-                }
-                
-                :root[sidebar-expand-on-hover]  {
-                    width: 20px !important;
-                }
-            }
-            
-            :root[sidebar-expand-on-hover] & {
-                &[sidebar-positionend]::after {
-                    width: var(--my-vertical-elements-width) !important;
-                    inset-inline-end: 0 !important;
-                }
-            }
-            
-            @media -moz-pref("firefoxgx.left-sidebar") {
-                &::after {
-                    width: 100% !important;
-                    border-image: var(--my-separator-border-style1) !important;
-                }
-                
-                :root[sidebar-expand-on-hover] & {
-                    &::after {
-                        width: var(--my-vertical-elements-width) !important;
-                    }
-
-                    &[sidebar-positionend]::after {
-                        inset-inline-end: 0 !important;
-                    }
-                }
-            }
         }
         
         /* 'Sidebar-revamp' + 'Left-sidebar' */
@@ -10097,12 +10067,70 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
         pointer-events: none !important;
     }
     
+    /* Sidebar top border \
+    ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯ */
+    sidebar-main {
+        position: relative !important;
+        overflow: hidden !important;
+        &::after {
+            content: ''; height: 0 !important; width: 100% !important;
+            position: absolute !important; top: 0 !important;
+            border-block-start: 1px solid transparent !important;
+            border-image: linear-gradient(to right, transparent var(--my-vertical-elements-width), 
+                var(--general-color) var(--my-vertical-elements-width)) 1 !important;
+            z-index: 1111 !important;
+
+            /* Remove separator when using personal 'expand-on-hover' */
+            @media -moz-pref("firefoxgx.verticalTabs-expandOnHover") and  -moz-pref("firefoxgx.left-sidebar") {
+                display: none !important;
+            }
+        }
+
+        /* Separator style - sidebar on right */
+        &[sidebar-positionend]::after {
+            width: 100% !important;
+            border-image: var(--my-separator-border-style1) !important;/**/
+
+            @media -moz-pref("firefoxgx.verticalTabs-expandOnHover") {
+                display: none !important;
+            }
+
+            :root[sidebar-expand-on-hover]  {
+                width: 20px !important;
+            }
+        }
+
+        :root[sidebar-expand-on-hover] & {
+            &[sidebar-positionend]::after {
+                width: var(--my-vertical-elements-width) !important;
+                inset-inline-end: 0 !important;
+            }
+        }
+
+        @media -moz-pref("firefoxgx.left-sidebar") {
+            &::after {
+                width: 100% !important;
+                border-image: var(--my-separator-border-style1) !important;
+            }
+
+            :root[sidebar-expand-on-hover] & {
+                &::after {
+                    width: var(--my-vertical-elements-width) !important;
+                }
+
+                &[sidebar-positionend]::after {
+                    inset-inline-end: 0 !important;
+                }
+            }
+        }
+    }
+    
     @media (not -moz-pref("firefoxgx.left-sidebar")) and -moz-pref("sidebar.position_start") {
 
         /* Sidebar expanded image - test it without left-sidebar + bookmarksbar visible */
         sidebar-main[expanded] {
             &::before {
-                content: ''; height: 100vh; width: 100vw; position: fixed;
+                content: ''; height: 100vh; width: 100vw; position: absolute;
                 background-image: linear-gradient(transparent, transparent),
                     linear-gradient(var(--my-tab-background-color-filter), var(--my-tab-background-color-filter)),
                     var(--toolbox-background-image),
@@ -10150,17 +10178,19 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
         }
     }
     
-    /*:root[sidebar-expand-on-hover] {
-        & #sidebar-container {
-            &[sidebar-launcher-expanded], 
-            &[sidebar-ongoing-animations]:not([sidebar-launcher-expanded]) {
+    :root[sidebar-expand-on-hover] {
+
+        #sidebar-container {
+            &[sidebar-launcher-expanded] {
+                z-index: var(--browser-area-z-index-sidebar-expand-on-hover);
+                position: absolute;
+                color: var(--toolbox-text-color);
                 background-image: none !important;
+                background-size: 100vw 100vh, auto;
+                background-color: var(--lwt-accent-color) !important;
             }
         }
-    }/**/
-    
-    :root[sidebar-expand-on-hover] {
-        
+
         /* Keep the minimum width of the sidebar: the dividers will fail without this */
         #tabbrowser-tabs[orient="vertical"] {
             width: var(--my-vertical-elements-width) !important;
@@ -10186,10 +10216,8 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
         /* Adding an image because simply putting a transparent background isn't enough */        
         &:is([lwtheme-image],[style*="--lwt-additional-images"]) {
             sidebar-main {
-                background-color: rgb(from color-mix(in srgb, var(--toolbar-background-color) 70%, var(--lwt-accent-color)) r g b / 100%) !important;
-                
                 &::before {
-                    content: ''; height: 100vh; width: 100vw; position: fixed;
+                    content: ''; height: 100vh; width: 100vw; position: absolute;
                     background-image: linear-gradient(transparent, transparent),
                         linear-gradient(var(--my-tab-background-color-filter), var(--my-tab-background-color-filter)),
                         var(--lwt-header-image, none), var(--lwt-additional-images,none),
@@ -10198,7 +10226,6 @@ panel :is(menulist, button, toolbarbutton:not([.subviewbutton])):not([open]),   
                     background-position-y: calc(1px - var(--toolbar-height-personal) - var(--menubar-height-personal, 0px)) !important;
                     background-repeat: repeat-x, no-repeat, no-repeat, var(--lwt-background-tiling) !important;
                     background-size: var(--my-background-size, var(--lwt-background-size)) !important;
-                    z-index: -1 !important;
                     mask-image: linear-gradient(to bottom, black  var(--bookmarksbar-height-personal, 0px), transparent calc(var(--toolbar-height-personal) + 100px));
                     
                     @media -moz-pref("firefoxgx.left-sidebar") {
