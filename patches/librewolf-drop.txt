@@ -5,3 +5,6 @@ patches/msix.patch  # Windows MSIX packaging for LibreWolf, not used here
 patches/temp-macos-fix.patch  # temporary macOS build workaround, Kyber Fox does not target macOS
 patches/ui-patches/lw-logo-devtools.patch  # puts the LibreWolf logo in devtools
 patches/updater.patch  # points updates at update.librewolf.net; replaced by patches/kyber/updater.patch with Kyber Fox's own update host (commanderx-code.github.io)
+patches/about-librewolf.patch  # adds LibreWolf's about:librewolf easter egg page
+patches/lw-dir.patch  # builds LibreWolf's lw/ folder; Kyber Fox registers its own kyberfox/ folder in patches/kyber/0001-register-component.patch
+patches/lw-nova-tweaks.patch  # LibreWolf's optional styling for Firefox's new UI, off unless librewolf.nova.tweaks is set; Kyber Fox has its own look

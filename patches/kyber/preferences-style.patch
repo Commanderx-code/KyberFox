@@ -7,6 +7,6 @@
 +  <!-- Kyber Fox: Settings without divider lines (chrome://kyberfox/content/preferences.css). -->
 +  <link rel="stylesheet" href="chrome://kyberfox/content/preferences.css" />
 +  <script type="module" src="chrome://kyberfox/content/settings-layout.mjs"></script>
+   <link rel="stylesheet" href="chrome://browser/content/ipprotection/vpn-site-rules-list.css" />
  
    <link rel="localization" href="branding/brand.ftl"/>
-   <link rel="localization" href="browser/browser.ftl"/>

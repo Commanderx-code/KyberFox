@@ -3,7 +3,7 @@
 The shield engine (`KyberShield.sys.mjs`) turns uBlock Origin off and on for one
 site. uBlock has no external messaging, so this records what was tried. All of
 it ran against the signed upstream XPI that the assembler stages
-(`uBlock0@raymondhill.net.xpi`, version 1.75.4) on the artifact build under the
+(`uBlock0@raymondhill.net.xpi`, version 1.75.4 at the time) on the artifact build under the
 mochitest harness. The XPI is never changed.
 
 ## Result
@@ -65,9 +65,13 @@ call that same listener with `url: https://<base domain>/`. Observed:
   `.action`). It is `"1"` after the page blocks one request, `""` when none.
 
 Dependencies on uBlock internals: `vAPI.messaging.listeners`, the
-`popupPanel` channel, the `toggleNetFiltering` and `getWhitelist` messages.
-Version 1.75.4 is pinned in `pins.toml`; `browser_shield.js` fails if an update
-changes them.
+`popupPanel` channel, and the `toggleTrustedStatus` and `getWhitelist`
+messages. uBlock 1.77 renamed the per-site switch from `toggleNetFiltering` to
+`toggleTrustedStatus` and inverted its state (`true` now means trusted, that is,
+not filtered). uBlock updates itself from addons.mozilla.org, so a profile can
+hold an older version; the frame script falls back to `toggleNetFiltering` when
+the new message is not handled. Version 1.77.4 is pinned in `pins.toml`;
+`browser_shield.js` fails if an update changes these.
 
 ## Mapping of the three controls
 

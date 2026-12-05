@@ -11,6 +11,9 @@
 
 "use strict";
 
+/** A listener that does not know the request, as in another uBlock version. */
+class UnhandledError extends Error {}
+
 /**
  * Calls one of uBlock's message listeners as a privileged port would. A null
  * channel is its default handler.
@@ -36,9 +39,44 @@ function callListener(channel, request) {
     }, content)
   );
   if (result === vAPI.messaging.UNHANDLED) {
-    throw new Error(`${channel} did not handle ${request.what}`);
+    throw new UnhandledError(`${channel} did not handle ${request.what}`);
   }
   return response;
+}
+
+/**
+ * Turns uBlock's filtering on or off for the site of url. uBlock 1.77 and
+ * newer call the switch toggleTrustedStatus, where true means trusted, that
+ * is, not filtered. Older versions call it toggleNetFiltering, where true
+ * means filtered. A profile can hold either: uBlock updates itself from
+ * addons.mozilla.org.
+ *
+ * @param {string} url
+ * @param {boolean} filtering
+ */
+function setFiltering(url, filtering) {
+  // tabId -1 is vAPI.noTabId: uBlock keeps a "behind the scene" page store
+  // for it that always exists, so no tab is involved.
+  try {
+    callListener("popupPanel", {
+      what: "toggleTrustedStatus",
+      url,
+      scope: "",
+      state: !filtering,
+      tabId: -1,
+    });
+  } catch (e) {
+    if (!(e instanceof UnhandledError)) {
+      throw e;
+    }
+    callListener("popupPanel", {
+      what: "toggleNetFiltering",
+      url,
+      scope: "",
+      state: filtering,
+      tabId: -1,
+    });
+  }
 }
 
 /** The sites uBlock does not filter, as its trusted-sites directives. */
@@ -51,15 +89,7 @@ addMessageListener("KyberShield:Ublock", ({ data }) => {
   let reply = { id: data.id, ok: false, sites: [] };
   try {
     if (data.op == "toggle") {
-      // tabId -1 is vAPI.noTabId: uBlock keeps a "behind the scene" page store
-      // for it that always exists, so no tab is involved.
-      callListener("popupPanel", {
-        what: "toggleNetFiltering",
-        url: data.url,
-        scope: "",
-        state: data.state,
-        tabId: -1,
-      });
+      setFiltering(data.url, data.state);
     }
     reply.sites = readSites();
     // The parent compares the effective state with the request, which also
