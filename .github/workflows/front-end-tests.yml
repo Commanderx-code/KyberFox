@@ -111,10 +111,33 @@ jobs:
       - name: Build
         run: make build
 
+      - name: Keep core dumps
+        # A crash of the browser otherwise leaves only "killed by SIGSEGV".
+        # The tests run without gdb too, so a failure here does not stop them.
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/cores"
+          sudo sysctl -w "kernel.core_pattern=$RUNNER_TEMP/cores/%e.%p"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends gdb
+
       - name: xpcshell tests
         working-directory: work/tree
         run: ./mach xpcshell-test browser/components/kyberfox/test/xpcshell/
 
       - name: Browser tests
         working-directory: work/tree
-        run: ./mach mochitest --headless --exclude-extension=uBlock0@raymondhill.net.xpi browser/components/kyberfox/test/browser/
+        run: |
+          ulimit -c unlimited
+          ./mach mochitest --headless --exclude-extension=uBlock0@raymondhill.net.xpi browser/components/kyberfox/test/browser/
+
+      - name: Stack of a crash
+        if: failure()
+        run: |
+          shopt -s nullglob
+          bin=$(echo work/tree/obj-*/dist/bin/kyberfox)
+          for core in "$RUNNER_TEMP"/cores/*; do
+            ls -l "$core"
+            timeout 600 gdb -batch -ex "bt 80" -ex "bt -25" -ex "info registers rip rsp" \
+              -ex "x/5i \$pc" -ex "thread apply all bt 12" "$bin" "$core" 2>&1 | cut -c1-400 | head -n 700
+          done

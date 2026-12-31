@@ -3,6 +3,50 @@
 Each major Firefox update gets a rerun of the first-run audit, compared with
 the last one. Newest first.
 
+## Rerun on 162.0.2-1 (2026-12-31)
+
+### Build identity
+
+| Item | Value |
+|---|---|
+| Commit | `9c1e72d` (branch `firefox-162.0.2`; later commits change only tooling, tests, workflows and docs) |
+| CI run | GitHub Actions `52919372424` (Build Linux), artifact `kyberfox-linux-x86_64` |
+| Tarball | `kyberfox-162.0.2.en-US.linux-x86_64.tar.xz` |
+| `kyberfox --version` | `Kyber Fox 162.0.2-1` |
+
+The shipped `kyberfox.cfg` and `distribution/policies.json` are byte-identical
+to the files in `settings/`.
+
+### Method
+
+Same four runs as on 159.0.1-4, with a separate home directory for each
+profile. The log of run 4 ends about 21 minutes in, since lines buffered at the
+hard kill are lost.
+
+### Hosts compared with 159.0.1-4
+
+No new host.
+
+| Host | Runs | Change |
+|---|---|---|
+| `addons.mozilla.org` | none | gone: the bundled uBlock Origin 1.78.2 is current, so nothing was downloaded |
+| `curbengh.github.io` | none | not picked this time; `malware-filter.gitlab.io` served the same list |
+| `safebrowsing.googleapis.com` | 1, 2, 4 | not reached within the 60 seconds of run 3 |
+| `firefox.settings.services.mozilla.com` | 1, 3, 4 | not contacted on the second start |
+| `firefox-settings-attachments.cdn.mozilla.net`, `content-signature-2.cdn.mozilla.net` | 1 to 4 | unchanged |
+| `services.addons.mozilla.org`, `versioncheck-bg.addons.mozilla.org` | 1, 3, 4 | unchanged |
+| `ublockorigin.github.io`, `ublockorigin.pages.dev`, `cdn.jsdelivr.net`, `pgl.yoyo.org`, `publicsuffix.org` | 1 to 4 between them | unchanged |
+| `example.com` | 2 | the test page |
+
+The Remote Settings collections requested from the main bucket are
+`anti-tracking-url-decoration`, `hijack-blocklists`, `language-dictionaries`,
+`translations-models`, `translations-wasm` and `webcompat-interventions`. The
+password and Monitor collections of the last audit are gone.
+
+No profile has a `crashes/`, `saved-telemetry-pings/` or `datareporting/`
+directory. `browser.contentblocking.category` is `"strict"` with
+`kyberfox.cfg.categorySeeded` true, and uBlock Origin 1.78.2 is active.
+
 ## Rerun on 159.0.1-4 (2026-11-05)
 
 ### Build identity
