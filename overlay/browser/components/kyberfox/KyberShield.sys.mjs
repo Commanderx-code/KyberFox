@@ -35,7 +35,7 @@ import { KyberUBlockBridge } from "resource:///modules/KyberUBlockBridge.sys.mjs
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   ContentBlockingAllowList:
-    "resource://gre/modules/ContentBlockingAllowList.sys.mjs",
+    "moz-src:///toolkit/components/antitracking/ContentBlockingAllowList.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
 });
 

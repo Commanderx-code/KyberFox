@@ -13,7 +13,7 @@ const { KyberUBlockBridge } = ChromeUtils.importESModule(
   "resource:///modules/KyberUBlockBridge.sys.mjs"
 );
 const { ContentBlockingAllowList } = ChromeUtils.importESModule(
-  "resource://gre/modules/ContentBlockingAllowList.sys.mjs"
+  "moz-src:///toolkit/components/antitracking/ContentBlockingAllowList.sys.mjs"
 );
 
 const UBLOCK_ID = "uBlock0@raymondhill.net";
