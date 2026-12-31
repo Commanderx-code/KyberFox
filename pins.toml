@@ -1,18 +1,20 @@
 # Pinned inputs. Every download is verified against these values.
 
 [firefox]
-version = "162.0.1"
-sha256 = "7fd0dd43adb05edd1bb2b323d5779739fda959b65031ce55d5ddb388a108c76f"
+version = "162.0.2"
+sha256 = "179f6e2001555ac363f766f7cd1d846799e134b45f27edf870491ad776fd33e9"
 
 [librewolf]
 # Tag in https://codeberg.org/librewolf/source. The commit is what is trusted;
-# a tag can move.
-ref = "161.0.1-1"
-commit = "20ab89daf0db65407314a4da4f3d02b92f983864"
+# a tag can move. The tree is that commit's `git rev-parse <commit>^{tree}`; it
+# lets the source archive stand in when Codeberg's git server fails.
+ref = "162.0.1-1"
+commit = "a78ec421f627cfd20b61750a5d8898ed49692c25"
+tree = "6332c55b5ecf6d39c82993cb04f0355c56cf4487"
 
 [ublock]
-version = "1.77.4"
-sha256 = "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a"
+version = "1.78.2"
+sha256 = "8e2ab7a53250b3543318fe5bf98c5017333296b5d24d6070add67142818d10fe"
 
 [kyber]
 # Build counter for this Firefox version. The displayed version is

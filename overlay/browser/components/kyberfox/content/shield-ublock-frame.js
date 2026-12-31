@@ -16,22 +16,23 @@ class UnhandledError extends Error {}
 
 /**
  * Calls one of uBlock's message listeners as a privileged port would. A null
- * channel is its default handler.
+ * channel is its default handler. uBlock 1.78 and newer return a promise for
+ * the response; older versions pass it to a callback before they return.
  *
  * @param {string|null} channel
  * @param {object} request
- * @returns {object|undefined} The listener's synchronous response.
+ * @returns {Promise<any>} The listener's response.
  */
-function callListener(channel, request) {
+async function callListener(channel, request) {
   let { vAPI } = content.wrappedJSObject;
   let fn = channel
     ? vAPI.messaging.listeners.get(channel)?.fn
     : vAPI.messaging.defaultHandler;
   if (!fn) {
-    throw new Error(`no ${channel} listener`);
+    throw new Error(`no ${channel ?? "default"} listener`);
   }
   let response;
-  let result = fn(
+  let result = await fn(
     Cu.cloneInto(request, content),
     Cu.cloneInto({ privileged: true }, content),
     Cu.exportFunction(r => {
@@ -41,7 +42,7 @@ function callListener(channel, request) {
   if (result === vAPI.messaging.UNHANDLED) {
     throw new UnhandledError(`${channel} did not handle ${request.what}`);
   }
-  return response;
+  return response === undefined ? result : response;
 }
 
 /**
@@ -54,11 +55,11 @@ function callListener(channel, request) {
  * @param {string} url
  * @param {boolean} filtering
  */
-function setFiltering(url, filtering) {
+async function setFiltering(url, filtering) {
   // tabId -1 is vAPI.noTabId: uBlock keeps a "behind the scene" page store
   // for it that always exists, so no tab is involved.
   try {
-    callListener("popupPanel", {
+    await callListener("popupPanel", {
       what: "toggleTrustedStatus",
       url,
       scope: "",
@@ -69,7 +70,7 @@ function setFiltering(url, filtering) {
     if (!(e instanceof UnhandledError)) {
       throw e;
     }
-    callListener("popupPanel", {
+    await callListener("popupPanel", {
       what: "toggleNetFiltering",
       url,
       scope: "",
@@ -80,18 +81,34 @@ function setFiltering(url, filtering) {
 }
 
 /** The sites uBlock does not filter, as its trusted-sites directives. */
-function readSites() {
-  let response = callListener(null, { what: "getWhitelist" });
+async function readSites() {
+  let response = await callListener(null, { what: "getWhitelist" });
   return Array.from(response.whitelist, String);
 }
 
-addMessageListener("KyberShield:Ublock", ({ data }) => {
-  let reply = { id: data.id, ok: false, sites: [] };
+/**
+ * Whether uBlock has loaded its saved settings. Until then it accepts calls,
+ * but loading replaces the trusted-sites list and drops what they changed.
+ */
+async function isReady() {
+  if (!content.wrappedJSObject.vAPI?.messaging?.defaultHandler) {
+    return false;
+  }
+  return (await callListener(null, { what: "readyToFilter" })) === true;
+}
+
+async function handle(data) {
+  let reply = { id: data.id, ok: false, starting: false, sites: [] };
   try {
-    if (data.op == "toggle") {
-      setFiltering(data.url, data.state);
+    if (!(await isReady())) {
+      reply.starting = true;
+      sendAsyncMessage("KyberShield:UblockDone", reply);
+      return;
     }
-    reply.sites = readSites();
+    if (data.op == "toggle") {
+      await setFiltering(data.url, data.state);
+    }
+    reply.sites = await readSites();
     // The parent compares the effective state with the request, which also
     // shows a call that found no page store.
     reply.ok = true;
@@ -99,4 +116,10 @@ addMessageListener("KyberShield:Ublock", ({ data }) => {
     console.error("KyberShield: uBlock call failed", e);
   }
   sendAsyncMessage("KyberShield:UblockDone", reply);
+}
+
+// One request at a time, so that each reply shows the effect of its own call.
+let gQueue = Promise.resolve();
+addMessageListener("KyberShield:Ublock", ({ data }) => {
+  gQueue = gQueue.then(() => handle(data));
 });

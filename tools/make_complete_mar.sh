@@ -68,6 +68,6 @@ MAR=$scratch/mar \
 MOZ_PRODUCT_VERSION=$version \
 MAR_CHANNEL_ID=$channel \
 BCJ_OPTIONS=--x86 \
-  "$tree/tools/update-packaging/make_full_update.sh" -q "$out" "$app"
+  "$tree/tools/update-packaging/make_full_update.sh" -q "$out" "$app" kyberfox
 [ -s "$out" ] || { echo "make_full_update.sh did not write $out" >&2; exit 1; }
 echo "wrote $out (version $version, channel $channel)"

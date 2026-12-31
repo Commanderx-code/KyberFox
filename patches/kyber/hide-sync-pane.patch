@@ -1,10 +1,30 @@
+diff --git a/browser/components/migration/MigrationUtils.sys.mjs b/browser/components/migration/MigrationUtils.sys.mjs
+--- a/browser/components/migration/MigrationUtils.sys.mjs
++++ b/browser/components/migration/MigrationUtils.sys.mjs
+@@ -691,6 +691,16 @@ class MigrationUtils {
+       return Promise.resolve();
+     }
+ 
++    // Kyber Fox: the Sync category that hosts the wizard in the redesigned
++    // Settings is hidden while accounts are off, so open the wizard on its own.
++    if (
++      !Services.prefs.getBoolPref("identity.fxaccounts.enabled", false) &&
++      Services.prefs.getBoolPref("browser.settings-redesign.enabled", false)
++    ) {
++      openStandaloneWindow(false /* blocking */);
++      return Promise.resolve();
++    }
++
+     if (aOpener?.openPreferences) {
+       if (aOptions.entrypoint == this.MIGRATION_ENTRYPOINTS.NEWTAB) {
+         if (aboutWelcomeBehavior == "autoclose") {
 diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/components/preferences/config/account-sync.mjs
 --- a/browser/components/preferences/config/account-sync.mjs
 +++ b/browser/components/preferences/config/account-sync.mjs
-@@ -862,7 +862,9 @@
+@@ -897,7 +897,9 @@ Preferences.addSetting({
+ 
  SettingGroupManager.registerGroups({
    accountDisabled: {
-     inProgress: true,
 -    hidden: accountsEnabled,
 +    // Kyber Fox: accounts and Sync are not in this build, so this group
 +    // (and its Mozilla logo) is never shown.
@@ -12,7 +32,7 @@ diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/co
      items: [
        {
          id: "fxaAccountDisabled",
-@@ -872,10 +874,6 @@
+@@ -907,10 +909,6 @@ SettingGroupManager.registerGroups({
          supportPage: "managed-browser-firefox",
          headingLevel: 2,
        },
@@ -23,7 +43,7 @@ diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/co
      ],
    },
    account: {
-@@ -974,10 +972,6 @@
+@@ -1008,10 +1006,6 @@ SettingGroupManager.registerGroups({
            },
          ],
        },
@@ -37,26 +57,16 @@ diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/co
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -457,6 +457,8 @@
+@@ -483,6 +483,8 @@ const CONFIG_PANES = Object.freeze({
+       "referrals",
      ],
      module: "chrome://browser/content/preferences/config/account-sync.mjs",
-     replaces: "sync",
 +    // Kyber Fox: no pane, nav button or search result while accounts are off.
 +    visible: () => Services.prefs.getBoolPref("identity.fxaccounts.enabled"),
    },
    moreFromMozilla: {
      l10nId: "more-from-moz-page-header",
-@@ -588,7 +590,8 @@
-   if (redesignEnabled) {
-     categorySync.setAttribute("data-l10n-id", "pane-account-sync-title2");
-     categorySync.iconSrc = "chrome://browser/skin/fxa/avatar-empty.svg";
--    categorySync.hidden = false;
-+    // Kyber Fox: no account or Sync category while accounts are disabled.
-+    categorySync.hidden = !accountsEnabled;
-   } else if (accountsEnabled) {
-     categorySync.hidden = false;
-     register_module("paneSync", gSyncPane);
-@@ -736,10 +739,19 @@
+@@ -729,10 +731,19 @@ async function gotoPref(
  ) {
    let redesignEnabled = srdSectionPrefs.all;
    let categories = document.getElementById("categories");
@@ -78,23 +88,3 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
-diff --git a/browser/components/migration/MigrationUtils.sys.mjs b/browser/components/migration/MigrationUtils.sys.mjs
---- a/browser/components/migration/MigrationUtils.sys.mjs
-+++ b/browser/components/migration/MigrationUtils.sys.mjs
-@@ -666,6 +666,16 @@
-       return Promise.resolve();
-     }
- 
-+    // Kyber Fox: the Sync category that hosts the wizard in the redesigned
-+    // Settings is hidden while accounts are off, so open the wizard on its own.
-+    if (
-+      !Services.prefs.getBoolPref("identity.fxaccounts.enabled", false) &&
-+      Services.prefs.getBoolPref("browser.settings-redesign.enabled", false)
-+    ) {
-+      openStandaloneWindow(false /* blocking */);
-+      return Promise.resolve();
-+    }
-+
-     if (aOpener?.openPreferences) {
-       if (aOptions.entrypoint == this.MIGRATION_ENTRYPOINTS.NEWTAB) {
-         if (aboutWelcomeBehavior == "autoclose") {

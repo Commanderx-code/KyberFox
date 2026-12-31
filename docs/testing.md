@@ -11,6 +11,7 @@ question.
 | Suite | Where | What it covers | When it runs |
 |---|---|---|---|
 | Python tests | `tests/` | Assembly and patch classification, cfg and policies, presets, themes and skins, update manifests and MAR signing, the Arch packaging and repo scripts, upstream watch, the forbidden-code check, doc rules | Every pull request and push to main (the Checks workflow, PR #11), and in the release workflow |
+| Patches apply | `make assemble`, `check-forbidden`, `check-strict` | Every patch applies to the pinned Firefox and LibreWolf, no forbidden code, the strict list follows Firefox | Every pull request and push to main (the Checks workflow) |
 | xpcshell | `overlay/browser/components/kyberfox/test/xpcshell/` | Shipped prefs and policies on a fresh profile: search engines, AI switches, telemetry, cookies, DRM, push, display version | Front-end tests workflow |
 | Browser tests (mochitest) | `overlay/browser/components/kyberfox/test/browser/` | Defaults, identity, import wizard, privacy presets, Settings styling, shield logic and panel, skins, hidden sync UI, theme picker and themes, bundled uBlock, welcome page, workspaces logic and UI | Front-end tests workflow; every release |
 | Forbidden-code check | `tools/check_forbidden.py`, rules in `rules/forbidden.toml` | Telemetry, studies, ads, crash reporting and AI code must not return after a Firefox update | Every release |

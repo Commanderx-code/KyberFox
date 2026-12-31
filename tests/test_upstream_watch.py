@@ -208,7 +208,7 @@ def _stub_network(monkeypatch, latest="159.0.1"):
 
 def test_cli_check_prints_json(tmp_path, monkeypatch, capsys):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     monkeypatch.setattr(uw, "PINS", pins)
     _stub_network(monkeypatch)
@@ -222,7 +222,7 @@ def test_cli_check_prints_json(tmp_path, monkeypatch, capsys):
 
 def test_bump_runs_assembly_with_allow_failed(tmp_path, monkeypatch):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     _stub_network(monkeypatch)
     monkeypatch.setattr(uw, "fetch_sha256", lambda v: "cc" * 32)
@@ -245,7 +245,7 @@ def test_bump_runs_assembly_with_allow_failed(tmp_path, monkeypatch):
 
 def _bump_setup(tmp_path, monkeypatch):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     _stub_network(monkeypatch)
     monkeypatch.setattr(uw, "fetch_sha256", lambda v: "cc" * 32)
@@ -363,3 +363,35 @@ def test_verify_branch_rejects_ublock_only_branch(tmp_path, monkeypatch):
     branch.write_text(_change_ublock(base.read_text()))
     with pytest.raises(ValueError):
         uw.verify_branch(base, branch, "159.0.1")
+
+
+def _ublock_release(version, digest):
+    return {"tag_name": version, "assets": [
+        {"name": f"uBlock0_{version}.firefox.signed.xpi", "digest": digest}]}
+
+
+def test_ublock_check_compares_with_the_pin():
+    pins = uw.load_pins(uw.PINS)
+    same = uw.ublock_check(pins, _ublock_release(pins.ublock_version, None))
+    assert same["newer"] is False
+    newer = uw.ublock_check(pins, _ublock_release("999.0", "sha256:" + "c" * 64))
+    assert newer == {"version": "999.0", "sha256": "c" * 64, "newer": True}
+
+
+def test_ublock_check_needs_a_digest_and_a_plain_version():
+    pins = uw.load_pins(uw.PINS)
+    with pytest.raises(RuntimeError):
+        uw.ublock_check(pins, _ublock_release("999.0", None))
+    with pytest.raises(ValueError):
+        uw.ublock_check(pins, _ublock_release("999.0b1", "sha256:" + "c" * 64))
+
+
+def test_bump_pins_can_change_only_the_ublock_table(tmp_path):
+    path = tmp_path / "pins.toml"
+    path.write_bytes(uw.PINS.read_bytes())
+    before = uw.load_pins(path)
+    uw.bump_pins(path, "999.0", "c" * 64, table="ublock")
+    after = uw.load_pins(path)
+    assert (after.ublock_version, after.ublock_sha256) == ("999.0", "c" * 64)
+    assert (after.firefox_version, after.firefox_sha256) == (
+        before.firefox_version, before.firefox_sha256)

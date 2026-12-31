@@ -20,7 +20,6 @@ patches/jit-permission.patch
 patches/add-ku-language.patch
 patches/letterboxing-restore.patch
 patches/limit-access.patch
-patches/link-preview.patch
 patches/lw-permissions.patch
 patches/lw-staticprefs.patch
 patches/moz-configure.patch

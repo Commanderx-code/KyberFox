@@ -1,0 +1,132 @@
+name: uBlock watch
+
+# Once a day: look for a uBlock Origin newer than the pinned one. uBlock updates
+# itself in installed profiles and the shield calls its internals, so a new
+# version can break the shield before the next Kyber Fox release. Each new
+# version gets one run of the front-end tests; a failure opens an issue.
+# docs/upstream-watch.md explains the follow-up.
+on:
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash  # bash -eo pipefail
+
+concurrency:
+  group: ublock-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Look for a newer uBlock Origin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      test: ${{ steps.decide.outputs.test }}
+      version: ${{ steps.check.outputs.version }}
+      sha256: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the newest release
+        id: check
+        run: |
+          python3 -m tools.upstream_watch --check-ublock > check.json
+          cat check.json
+          jq -r '"newer=\(.newer)", "version=\(.version)", "sha256=\(.sha256)"' check.json >> "$GITHUB_OUTPUT"
+
+      - name: Look for an earlier pass
+        # The key names the shield's code too, so a changed shield is tested again.
+        id: passed
+        if: steps.check.outputs.newer == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ublock-passed
+          key: ublock-passed-${{ steps.check.outputs.version }}-${{ hashFiles('pins.toml', 'overlay/browser/components/kyberfox/**') }}
+          lookup-only: true
+
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEWER: ${{ steps.check.outputs.newer }}
+          VERSION: ${{ steps.check.outputs.version }}
+          PASSED: ${{ steps.passed.outputs.cache-hit }}
+        run: |
+          test=false
+          if [ "$NEWER" = true ] && [ "$PASSED" != true ]; then
+            title="Shield tests fail with uBlock Origin $VERSION"
+            # Only this workflow's own issues count: anyone can open an issue here.
+            known=$(gh issue list --app github-actions --state open --limit 200 --json title \
+                      | jq --arg t "$title" '[.[] | select(.title == $t)] | length')
+            if [ "$known" = 0 ]; then test=true; fi
+          fi
+          echo "test=$test" | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    name: Test
+    needs: check
+    if: needs.check.outputs.test == 'true'
+    uses: ./.github/workflows/front-end-tests.yml
+    with:
+      ublock-version: ${{ needs.check.outputs.version }}
+      ublock-sha256: ${{ needs.check.outputs.sha256 }}
+
+  passed:
+    name: Remember the pass
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write the marker
+        run: date -u > ublock-passed
+
+      - name: Save it
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ublock-passed
+          key: ublock-passed-${{ needs.check.outputs.version }}-${{ hashFiles('pins.toml', 'overlay/browser/components/kyberfox/**') }}
+
+  report:
+    name: Open an issue
+    needs: [check, test]
+    if: failure() && needs.test.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The front-end tests failed with uBlock Origin $VERSION: $RUN_URL"
+            echo
+            echo "Read the log first: a download or build error is not a shield failure."
+            echo "If browser_shield.js failed, installed copies may already have this uBlock,"
+            echo "so fix shield-ublock-frame.js or KyberUBlockBridge.sys.mjs and release."
+            echo
+            echo "While this issue is open, this uBlock version is not tested again."
+          } > body.md
+          gh issue create --title "Shield tests fail with uBlock Origin $VERSION" --body-file body.md

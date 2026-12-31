@@ -4,6 +4,9 @@
 Firefox values in pins.toml and pkgver in packaging/arch/PKGBUILD, assembles
 the tree with failed patches allowed, and writes upstream-watch-report.md. The
 workflow opens the pull request.
+
+--check-ublock and --pin-ublock serve ublock-watch.yml, which runs the shield
+tests with a newer uBlock Origin than the pinned one.
 """
 import argparse
 import json
@@ -57,15 +60,15 @@ def is_security_release(old: str, new: str) -> bool:
     return a[0] == b[0] and b > a and len(b) >= 3
 
 
-def bump_pins(path: Path, version: str, sha256: str) -> None:
-    """Rewrite the [firefox] version and sha256 values; every other byte stays."""
+def bump_pins(path: Path, version: str, sha256: str, table: str = "firefox") -> None:
+    """Rewrite one table's version and sha256 values; every other byte stays."""
     check_version(version)
     if not _SHA256.fullmatch(sha256):
         raise ValueError(f"not a SHA-256 digest: {sha256!r}")
     text = Path(path).read_bytes().decode()
-    headers = list(re.finditer(r"(?m)^\[firefox\][ \t]*\r?$", text))
+    headers = list(re.finditer(rf"(?m)^\[{table}\][ \t]*\r?$", text))
     if len(headers) != 1:
-        raise ValueError(f"{path}: expected one [firefox] table, found {len(headers)}")
+        raise ValueError(f"{path}: expected one [{table}] table, found {len(headers)}")
     start = headers[0].end()
     nxt = re.search(r"(?m)^\[", text[start:])
     end = start + nxt.start() if nxt else len(text)
@@ -74,7 +77,7 @@ def bump_pins(path: Path, version: str, sha256: str) -> None:
         body, n = re.subn(rf'(?m)^({key}[ \t]*=[ \t]*)"[^"\r\n]*"',
                           lambda m: f'{m[1]}"{value}"', body)
         if n != 1:
-            raise ValueError(f"{path}: [firefox] needs exactly one {key}, found {n}")
+            raise ValueError(f"{path}: [{table}] needs exactly one {key}, found {n}")
     Path(path).write_bytes((text[:start] + body + text[end:]).encode())
 
 
@@ -129,6 +132,16 @@ def latest_ublock(release_json: dict) -> tuple[str, str | None]:
             digest = asset.get("digest") or ""
             return version, digest.removeprefix("sha256:") or None
     return version, None
+
+
+def ublock_check(pins: Pins, release_json: dict) -> dict:
+    """The newest uBlock Origin release, and whether it is newer than the pin."""
+    version, sha256 = latest_ublock(release_json)
+    check_version(version)
+    newer = _version(version) > _version(pins.ublock_version)
+    if newer and not _SHA256.fullmatch(sha256 or ""):
+        raise RuntimeError(f"uBlock Origin {version} has no digest for its signed XPI")
+    return {"version": version, "sha256": sha256, "newer": newer}
 
 
 def _get(url: str) -> bytes:
@@ -261,7 +274,17 @@ def main(argv=None) -> int:
                       help="fail unless BRANCH_PINS is BASE_PINS bumped to VERSION")
     mode.add_argument("--verify-pkgbuild", nargs=3, metavar=("BASE", "BRANCH", "VERSION"),
                       help="fail unless the BRANCH PKGBUILD is BASE with pkgver set to VERSION")
+    mode.add_argument("--check-ublock", action="store_true",
+                      help="print the newest uBlock Origin release as JSON")
+    mode.add_argument("--pin-ublock", nargs=2, metavar=("VERSION", "SHA256"),
+                      help="rewrite the [ublock] values of pins.toml")
     args = ap.parse_args(argv)
+    if args.check_ublock:
+        print(json.dumps(ublock_check(load_pins(PINS), fetch_json(UBLOCK_LATEST_URL))))
+        return 0
+    if args.pin_ublock:
+        bump_pins(PINS, *args.pin_ublock, table="ublock")
+        return 0
     for check, fn in ((args.verify_branch, verify_branch), (args.verify_pkgbuild, verify_pkgbuild)):
         if check:
             base, branch, version = check

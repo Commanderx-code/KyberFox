@@ -47,6 +47,7 @@ signing keys have an offline backup.
 - [x] Release 159.0.1-2 with the Kyber look and the new Settings layout (complete; 2026-11-04, the signed update from 159.0.1-1 applied in CI)
 - [x] Releases 159.0.1-3 to 159.0.1-7 (complete; 2026-11-04 and 2026-11-05): Kyber Shields panel, uBlock Origin 1.75.4 and private windows, fewer Remote Settings lists, theme-matched fox art, and a separate taskbar entry for private windows on Linux
 - [x] Releases 159.0.1-8 and 159.0.1-9 (complete; 2026-11-06): the mask icon for private windows in the Plasma taskbar, the Kyber Fox icon on the Windows installer, and one build ID per build, so Windows no longer offers the same update again after installing it (PR #57; the release checks that `kyberfox.exe` and `xul.dll` carry the build ID in `update.xml`)
+- [ ] Release 162.0.2-1 (in progress): Firefox 162.0.2, LibreWolf 162.0.1-1 patches, uBlock Origin 1.78.2, and a shield that works with uBlock 1.77 and 1.78
 - [x] Final logo and private-browsing logo (complete; PR #12, [docs/branding.md](docs/branding.md))
 - [x] Python tests on every pull request (complete; PR #11, the Checks workflow)
 - [ ] Update from one release to the next on a real Windows PC (in progress; on 2026-11-06 the owner updated a Windows 11 virtual machine from 159.0.1-8 to 159.0.1-9 and it stopped offering updates after that; a check on a physical PC is still open)

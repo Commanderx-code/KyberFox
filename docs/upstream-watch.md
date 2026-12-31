@@ -20,10 +20,20 @@ A Firefox security release is shipped within 72 hours of Mozilla publishing it. 
 ## What to do with the pull request
 
 1. Read the failed patch list. Fix each patch (or its replacement in `patches/`) until `python -m tools.assemble` finishes without `--allow-failed`. Push the fixes to the same branch.
-2. Classify any new LibreWolf patches in the keep or drop list. If you move to the newer LibreWolf tag, pin its `ref` and `commit` in `pins.toml`.
+2. Classify any new LibreWolf patches in the keep or drop list. If you move to the newer LibreWolf tag, pin its `ref`, `commit` and `tree` in `pins.toml`.
 3. If uBlock Origin has a newer version, bump `[ublock]` by hand (version and sha256) and run `browser_shield.js`, because the bridge talks to uBlock's internals.
 4. Check `[kyber] build` (set it to 1 for a new Firefox version) and keep `packaging/arch/PKGBUILD` in step; the bot changes only the two Firefox values.
-5. Merge, then run `release.yml` (see `release.md`).
+5. Merge only when the "Patches apply" check is green, then run `release.yml` (see `release.md`).
+
+## uBlock watch
+
+uBlock Origin updates itself in installed profiles, so a new version can break the shield between Kyber Fox releases. `.github/workflows/ublock-watch.yml` runs once a day and compares uBlock's newest stable release with the pin.
+
+- A newer version gets one run of `front-end-tests.yml` with that version pinned for the run only; `pins.toml` on main does not change.
+- A pass is remembered in the Actions cache until the pins or the shield's code change.
+- A failure opens the issue "Shield tests fail with uBlock Origin <version>". While it is open, that version is not tested again; close it to run the tests again.
+
+To test a version by hand, run `front-end-tests.yml` with `ublock-version` and `ublock-sha256`.
 
 ## Repository settings
 

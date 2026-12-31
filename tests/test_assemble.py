@@ -107,7 +107,7 @@ def test_load_pins(tmp_path):
     p = tmp_path / "pins.toml"
     p.write_text(
         '[firefox]\nversion = "1.0"\nsha256 = "aa"\n'
-        '[librewolf]\nref = "r"\ncommit = "c"\n'
+        '[librewolf]\nref = "r"\ncommit = "c"\ntree = "t"\n'
         '[ublock]\nversion = "2"\nsha256 = "bb"\n'
         '[kyber]\ngx_commit = "g"\none_commit = "o"\nbuild = 4\n'
     )
