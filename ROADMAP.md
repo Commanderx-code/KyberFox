@@ -1,8 +1,8 @@
 # Roadmap
 
-Kyber Fox is a Firefox fork in **alpha**. Releases 159.0-1 through 159.0.1-9
-went to close friends on Windows and Arch Linux from 2026-11-04 to 2026-11-06;
-159.0.1-9 is the current one. This file tracks what is done, what is next, and
+Kyber Fox is a Firefox fork in **alpha**. Releases go to close
+friends on Windows and Arch Linux: 159.0-1 through 159.0.1-9 from 2026-11-04 to
+2026-11-06, then 162.0.2-1 on 2026-12-31, the current one. This file tracks what is done, what is next, and
 what is only an idea. The design behind release 1 is
 [docs/superpowers/specs/2026-11-02-kyber-fox-design.md](docs/superpowers/specs/2026-11-02-kyber-fox-design.md).
 
@@ -47,7 +47,7 @@ signing keys have an offline backup.
 - [x] Release 159.0.1-2 with the Kyber look and the new Settings layout (complete; 2026-11-04, the signed update from 159.0.1-1 applied in CI)
 - [x] Releases 159.0.1-3 to 159.0.1-7 (complete; 2026-11-04 and 2026-11-05): Kyber Shields panel, uBlock Origin 1.75.4 and private windows, fewer Remote Settings lists, theme-matched fox art, and a separate taskbar entry for private windows on Linux
 - [x] Releases 159.0.1-8 and 159.0.1-9 (complete; 2026-11-06): the mask icon for private windows in the Plasma taskbar, the Kyber Fox icon on the Windows installer, and one build ID per build, so Windows no longer offers the same update again after installing it (PR #57; the release checks that `kyberfox.exe` and `xul.dll` carry the build ID in `update.xml`)
-- [ ] Release 162.0.2-1 (in progress): Firefox 162.0.2, LibreWolf 162.0.1-1 patches, uBlock Origin 1.78.2, and a shield that works with uBlock 1.77 and 1.78
+- [x] Release 162.0.2-1 (complete; 2026-12-31): Firefox 162.0.2, LibreWolf 162.0.1-1 patches, uBlock Origin 1.78.2, and a shield that works with uBlock 1.77 and 1.78; the release run updated a Windows install from 159.0.1-9 to it
 - [x] Final logo and private-browsing logo (complete; PR #12, [docs/branding.md](docs/branding.md))
 - [x] Python tests on every pull request (complete; PR #11, the Checks workflow)
 - [ ] Update from one release to the next on a real Windows PC (in progress; on 2026-11-06 the owner updated a Windows 11 virtual machine from 159.0.1-8 to 159.0.1-9 and it stopped offering updates after that; a check on a physical PC is still open)

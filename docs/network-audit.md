@@ -9,8 +9,8 @@ the last one. Newest first.
 
 | Item | Value |
 |---|---|
-| Commit | `9c1e72d` (branch `firefox-162.0.2`; later commits change only tooling, tests, workflows and docs) |
-| CI run | GitHub Actions `52919372424` (Build Linux), artifact `kyberfox-linux-x86_64` |
+| Commit | `5dbf269` (main) |
+| CI run | GitHub Actions `53027139048` (release run), artifact `kyberfox-linux-x86_64` |
 | Tarball | `kyberfox-162.0.2.en-US.linux-x86_64.tar.xz` |
 | `kyberfox --version` | `Kyber Fox 162.0.2-1` |
 
@@ -20,8 +20,9 @@ to the files in `settings/`.
 ### Method
 
 Same four runs as on 159.0.1-4, with a separate home directory for each
-profile. The log of run 4 ends about 21 minutes in, since lines buffered at the
-hard kill are lost.
+profile. The log of run 4 ends about 28 minutes in, since lines buffered at the
+hard kill are lost. The same runs on an earlier build of the branch (`9c1e72d`,
+GitHub Actions `52919372424`) reached no other host.
 
 ### Hosts compared with 159.0.1-4
 
@@ -30,7 +31,7 @@ No new host.
 | Host | Runs | Change |
 |---|---|---|
 | `addons.mozilla.org` | none | gone: the bundled uBlock Origin 1.78.2 is current, so nothing was downloaded |
-| `curbengh.github.io` | none | not picked this time; `malware-filter.gitlab.io` served the same list |
+| `curbengh.github.io`, `malware-filter.gitlab.io` | 3 and 4, 1 | unchanged; uBlock picks one of the two for the same list |
 | `safebrowsing.googleapis.com` | 1, 2, 4 | not reached within the 60 seconds of run 3 |
 | `firefox.settings.services.mozilla.com` | 1, 3, 4 | not contacted on the second start |
 | `firefox-settings-attachments.cdn.mozilla.net`, `content-signature-2.cdn.mozilla.net` | 1 to 4 | unchanged |
