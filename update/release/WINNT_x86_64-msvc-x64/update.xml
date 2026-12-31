@@ -1,5 +1,5 @@
 <updates>
-  <update type="minor" displayVersion="159.0.1-9" appVersion="159.0.1" platformVersion="159.0.1" buildID="20261106081004" detailsURL="https://github.com/Commanderx-code/KyberFox/releases/tag/v159.0.1-9">
-    <patch type="complete" URL="https://github.com/Commanderx-code/KyberFox/releases/download/v159.0.1-9/kyberfox-159.0.1-9.complete.mar" hashFunction="sha512" hashValue="81d9471a9582ee40d5cec523c89eeef60798319be4af49e6368b8e86ea5ca98b9ec5ada33c9d17788a5d45497fee1784f62e72aa4a0ad973c801cf4fec7f4ac6" size="108705671" />
+  <update type="minor" displayVersion="162.0.2-1" appVersion="162.0.2" platformVersion="162.0.2" buildID="20261231194608" detailsURL="https://github.com/Commanderx-code/KyberFox/releases/tag/v162.0.2-1">
+    <patch type="complete" URL="https://github.com/Commanderx-code/KyberFox/releases/download/v162.0.2-1/kyberfox-162.0.2-1.complete.mar" hashFunction="sha512" hashValue="a11a3993c9121cce80e7ddf78cb12520972169ecca5fc32dbf381b28ee13eb95aa6a65727e605c1ad9b998d3d22202b4d05346af1cc9984821f789e7f2f2ebbc" size="109332875" />
   </update>
 </updates>
