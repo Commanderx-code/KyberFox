@@ -25,6 +25,16 @@ A Firefox security release is shipped within 72 hours of Mozilla publishing it. 
 4. Check `[kyber] build` (set it to 1 for a new Firefox version) and keep `packaging/arch/PKGBUILD` in step; the bot changes only the two Firefox values.
 5. Merge, then run `release.yml` (see `release.md`).
 
+## uBlock watch
+
+uBlock Origin updates itself in installed profiles, so a new version can break the shield between Kyber Fox releases. `.github/workflows/ublock-watch.yml` runs once a day and compares uBlock's newest stable release with the pin.
+
+- A newer version gets one run of `front-end-tests.yml` with that version pinned for the run only; `pins.toml` on main does not change.
+- A pass is remembered in the Actions cache until the pins or the shield's code change.
+- A failure opens the issue "Shield tests fail with uBlock Origin <version>". While it is open, that version is not tested again; close it to run the tests again.
+
+To test a version by hand, run `front-end-tests.yml` with `ublock-version` and `ublock-sha256`.
+
 ## Repository settings
 
 - Settings, Actions, General: enable "Allow GitHub Actions to create and approve pull requests".

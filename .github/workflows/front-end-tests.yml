@@ -5,8 +5,30 @@ name: Front-end tests
 # manifests. workflow_dispatch needs this file on main, so runs before the
 # merge start from a push to the front-end-tests branch.
 on:
-  workflow_dispatch: {}
-  workflow_call: {}
+  workflow_dispatch:
+    inputs:
+      ublock-version:
+        description: uBlock Origin version to test instead of the pinned one; needs ublock-sha256
+        required: false
+        type: string
+        default: ""
+      ublock-sha256:
+        description: SHA-256 of that version's signed Firefox XPI
+        required: false
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      ublock-version:
+        description: uBlock Origin version to test instead of the pinned one; needs ublock-sha256
+        required: false
+        type: string
+        default: ""
+      ublock-sha256:
+        description: SHA-256 of that version's signed Firefox XPI
+        required: false
+        type: string
+        default: ""
   push:
     branches: [front-end-tests]
 
@@ -53,6 +75,15 @@ jobs:
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
         with:
           disable_annotations: true
+
+      - name: Pin another uBlock Origin
+        if: inputs.ublock-version != ''
+        env:
+          VERSION: ${{ inputs.ublock-version }}
+          SHA256: ${{ inputs.ublock-sha256 }}
+        run: |
+          python3 -m tools.upstream_watch --pin-ublock "$VERSION" "$SHA256"
+          git diff pins.toml
 
       - name: Assemble source tree
         run: make assemble
