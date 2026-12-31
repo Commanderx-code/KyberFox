@@ -23,7 +23,7 @@ A Firefox security release is shipped within 72 hours of Mozilla publishing it. 
 2. Classify any new LibreWolf patches in the keep or drop list. If you move to the newer LibreWolf tag, pin its `ref`, `commit` and `tree` in `pins.toml`.
 3. If uBlock Origin has a newer version, bump `[ublock]` by hand (version and sha256) and run `browser_shield.js`, because the bridge talks to uBlock's internals.
 4. Check `[kyber] build` (set it to 1 for a new Firefox version) and keep `packaging/arch/PKGBUILD` in step; the bot changes only the two Firefox values.
-5. Merge, then run `release.yml` (see `release.md`).
+5. Merge only when the "Patches apply" check is green, then run `release.yml` (see `release.md`).
 
 ## uBlock watch
 
