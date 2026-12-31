@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash  # bash -eo pipefail
+
 concurrency:
   group: ublock-watch
   cancel-in-progress: false
@@ -64,7 +68,8 @@ jobs:
           test=false
           if [ "$NEWER" = true ] && [ "$PASSED" != true ]; then
             title="Shield tests fail with uBlock Origin $VERSION"
-            known=$(gh issue list --state open --limit 200 --json title \
+            # Only this workflow's own issues count: anyone can open an issue here.
+            known=$(gh issue list --app github-actions --state open --limit 200 --json title \
                       | jq --arg t "$title" '[.[] | select(.title == $t)] | length')
             if [ "$known" = 0 ]; then test=true; fi
           fi
