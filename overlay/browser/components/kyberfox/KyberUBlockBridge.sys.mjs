@@ -25,7 +25,7 @@ const UBLOCK_ID = "uBlock0@raymondhill.net";
 const FRAME_SCRIPT = "chrome://kyberfox/content/shield-ublock-frame.js";
 const CALL_TIMEOUT_MS = 5000;
 const READY_RETRY_MS = 500;
-const READY_TRIES = 40;
+const READY_TRIES = 120;
 const PRIVATE_GRANTED_PREF = "kyberfox.ublock.privateGranted";
 const PRIVATE_PERMS = {
   permissions: ["internal:privateBrowsingAllowed"],
@@ -92,7 +92,7 @@ function extension() {
 }
 
 // Sends one request to the frame script and waits for the matching reply.
-// Resolves {ok, sites}, or null if uBlock is not running, did not answer in
+// Resolves {ok, starting, sites}, or null if uBlock is not running, did not answer in
 // time, or could not be called.
 async function send(request) {
   let bg = extension()?.backgroundContext?.xulBrowser;
@@ -136,8 +136,11 @@ function watchStart() {
     if (ext.id != UBLOCK_ID) {
       return;
     }
-    // uBlock registers its listeners a little after its page loads.
+    // uBlock loads its saved settings and filter lists after its page loads.
     for (let i = 0; i < READY_TRIES; i++) {
+      if (extension() != ext) {
+        return;
+      }
       if (await KyberUBlockBridge.refresh()) {
         for (let callback of gStartCallbacks) {
           callback();
@@ -243,13 +246,20 @@ export const KyberUBlockBridge = {
     if (!this.running) {
       return true;
     }
-    let reply = await send({
-      op: "toggle",
-      domain,
-      url: `https://${domain}/`,
-      state: protect,
-    });
-    if (reply?.sites) {
+    let reply;
+    for (let i = 0; i < READY_TRIES; i++) {
+      reply = await send({
+        op: "toggle",
+        domain,
+        url: `https://${domain}/`,
+        state: protect,
+      });
+      if (!reply?.starting) {
+        break;
+      }
+      await new Promise(r => lazy.setTimeout(r, READY_RETRY_MS));
+    }
+    if (reply?.ok) {
       gOffSites = new Set(reply.sites);
     }
     // Compare the effective state, not the exact directive.

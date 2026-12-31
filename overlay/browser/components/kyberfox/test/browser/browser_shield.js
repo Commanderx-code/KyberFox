@@ -648,10 +648,19 @@ add_task(async function test_ublock_restart_reapplies_ads_off() {
   BrowserTestUtils.removeTab(tab);
 
   await installUblock();
+  // The page also loads the ad while uBlock is still starting, so wait for
+  // the choice to reach uBlock before checking that it holds.
+  await TestUtils.waitForCondition(
+    () => KyberUBlockBridge.isSiteOff("example.com"),
+    "uBlock was given the stored choice when it started",
+    200,
+    150
+  );
   await waitForAdLoaded("example.com", true);
+  Assert.ok(await KyberUBlockBridge.refresh(), "uBlock answers");
   Assert.ok(
     KyberUBlockBridge.isSiteOff("example.com"),
-    "uBlock was given the stored choice when it started"
+    "uBlock kept the choice after loading its own settings"
   );
 
   let back = await openPage("example.com");

@@ -2,12 +2,15 @@
 import hashlib
 import shutil
 import subprocess
+import time
 import tomllib
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 LIBREWOLF_URL = "https://codeberg.org/librewolf/source"
+FETCH_TRIES = 8
+FETCH_WAIT_S = 15
 FIREFOX_URL = "https://archive.mozilla.org/pub/firefox/releases/{v}/source/firefox-{v}.source.tar.xz"
 UBLOCK_URL = ("https://github.com/gorhill/uBlock/releases/download/{v}/"
               "uBlock0_{v}.firefox.signed.xpi")
@@ -101,14 +104,24 @@ def _head(checkout: Path) -> str:
     return out.stdout.strip()
 
 
+def _fetch_with_retries(ref: str, dest: Path) -> None:
+    """git fetch one ref; Codeberg often answers 504 or drops the transfer."""
+    for tries_left in reversed(range(FETCH_TRIES)):
+        cmd = ["git", "-c", "http.version=HTTP/1.1", "fetch", "-q", "--depth", "1",
+               "origin", ref]
+        if subprocess.run(cmd, cwd=dest, check=not tries_left).returncode == 0:
+            return
+        time.sleep(FETCH_WAIT_S)
+
+
 def _clone_librewolf(pins: Pins, dest: Path) -> None:
     """Fetch the pinned ref into the empty directory dest."""
     for cmd in (
         ["git", "init", "-q"],
         ["git", "remote", "add", "origin", LIBREWOLF_URL],
-        ["git", "fetch", "-q", "--depth", "1", "origin", pins.librewolf_ref],
     ):
         subprocess.run(cmd, cwd=dest, check=True)
+    _fetch_with_retries(pins.librewolf_ref, dest)
     # Check the fetched commit before it is checked out, so a moved tag
     # never reaches the work tree.
     out = subprocess.run(["git", "rev-parse", "FETCH_HEAD^{commit}"], cwd=dest,

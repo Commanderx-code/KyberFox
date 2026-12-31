@@ -48,3 +48,31 @@ def test_fetched_librewolf_commit_mismatch_raises(tmp_path, monkeypatch):
     with pytest.raises(LibreWolfMismatch, match="expected"):
         fetch_librewolf(pins_newer_firefox(), tmp_path)
     assert not (tmp_path / "librewolf").exists()
+
+
+def _fail_git(monkeypatch, failures):
+    calls = []
+
+    def fake_run(cmd, cwd, check):
+        calls.append(cmd)
+        code = 128 if len(calls) <= failures else 0
+        if check and code:
+            raise subprocess.CalledProcessError(code, cmd)
+        return subprocess.CompletedProcess(cmd, code)
+
+    monkeypatch.setattr(sources.subprocess, "run", fake_run)
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    return calls
+
+
+def test_librewolf_fetch_is_retried(tmp_path, monkeypatch):
+    calls = _fail_git(monkeypatch, 2)
+    sources._fetch_with_retries("1.0-1", tmp_path)
+    assert len(calls) == 3
+
+
+def test_librewolf_fetch_gives_up(tmp_path, monkeypatch):
+    calls = _fail_git(monkeypatch, 1000)
+    with pytest.raises(subprocess.CalledProcessError):
+        sources._fetch_with_retries("1.0-1", tmp_path)
+    assert len(calls) == sources.FETCH_TRIES

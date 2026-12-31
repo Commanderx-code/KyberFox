@@ -58,19 +58,23 @@ call that same listener with `url: https://<base domain>/`. Observed:
   domain trusted) with the request; a call that found no page store changes
   nothing and shows up as a mismatch. The parent warns on a failed call and the shield's
   `setEnabled` / `setControl` resolve to `false`.
-- When uBlock's background starts (`ready` event), the shield re-applies every
-  stored ads-off domain.
+- When uBlock's background starts (`ready` event), the shield waits until
+  uBlock answers `true` to `readyToFilter`, then re-applies every stored
+  ads-off domain. uBlock accepts calls earlier, but loading its saved settings
+  replaces the trusted-sites list and drops what they changed.
 - `blockedCount` reads the badge: `browserActionFor(extension).action
   .getContextData(tab).badgeText` (the API object keeps the action in
   `.action`). It is `"1"` after the page blocks one request, `""` when none.
 
 Dependencies on uBlock internals: `vAPI.messaging.listeners`, the
-`popupPanel` channel, and the `toggleTrustedStatus` and `getWhitelist`
-messages. uBlock 1.77 renamed the per-site switch from `toggleNetFiltering` to
+`popupPanel` channel, and the `toggleTrustedStatus`, `getWhitelist` and
+`readyToFilter` messages. uBlock 1.78 made the listeners async: they return a
+promise for the response instead of passing it to a callback. The frame script
+accepts both. uBlock 1.77 renamed the per-site switch from `toggleNetFiltering` to
 `toggleTrustedStatus` and inverted its state (`true` now means trusted, that is,
 not filtered). uBlock updates itself from addons.mozilla.org, so a profile can
 hold an older version; the frame script falls back to `toggleNetFiltering` when
-the new message is not handled. Version 1.77.4 is pinned in `pins.toml`;
+the new message is not handled. Version 1.78.2 is pinned in `pins.toml`;
 `browser_shield.js` fails if an update changes these.
 
 ## Mapping of the three controls
