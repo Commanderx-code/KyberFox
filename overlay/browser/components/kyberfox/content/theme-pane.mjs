@@ -91,6 +91,14 @@ class KyberfoxThemePicker extends MozLitElement {
     let palette = KyberThemes.palette(theme.id);
     let vars = palette?.vars ?? {};
     let current = theme.id == this.value;
+    // One value: Firefox's lit rejects an attribute with several bindings.
+    let previewStyle = [
+      `background: ${vars["--kf-bg"]}`,
+      `color: ${vars["--kf-fg"]}`,
+      `font-family: ${vars["--kf-font"]}`,
+      `--preview-accent: ${vars["--kf-accent"]}`,
+      `--preview-field: ${vars["--kf-bg-urlbar"]}`,
+    ].join("; ");
     return html`<button
       class="card"
       type="button"
@@ -104,11 +112,7 @@ class KyberfoxThemePicker extends MozLitElement {
       <span
         class="preview"
         aria-hidden="true"
-        style="background: ${vars["--kf-bg"]}; color: ${vars[
-          "--kf-fg"
-        ]}; font-family: ${vars["--kf-font"]}; --preview-accent: ${vars[
-          "--kf-accent"
-        ]}; --preview-field: ${vars["--kf-bg-urlbar"]}"
+        style=${previewStyle}
       >
         <span class="toolbar" style="background: ${vars["--kf-bg-toolbar"]}">
           <span
