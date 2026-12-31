@@ -1,9 +1,21 @@
 # Error pages (and the DOM error strings) name the browser; they are shown for every failed load.
 # Brand terms are not available in .properties files, so the name is written out.
+diff --git a/browser/locales/en-US/browser/appExtensionFields.ftl b/browser/locales/en-US/browser/appExtensionFields.ftl
+--- a/browser/locales/en-US/browser/appExtensionFields.ftl
++++ b/browser/locales/en-US/browser/appExtensionFields.ftl
+@@ -14,7 +14,7 @@ extension-firefox-compact-light-description=A theme with a light color scheme.
+ extension-firefox-compact-dark-name=Dark
+ extension-firefox-compact-dark-description=A theme with a dark color scheme.
+ 
+-extension-firefox-alpenglow-name=Firefox Alpenglow
++extension-firefox-alpenglow-name=Alpenglow
+ extension-firefox-alpenglow-description=Use a colorful appearance for buttons, menus, and windows.
+ 
+ ## Theme names shown in the Firefox Themes picker in about:addons and theme add-on card,
 diff --git a/browser/locales/en-US/chrome/overrides/appstrings.properties b/browser/locales/en-US/chrome/overrides/appstrings.properties
 --- a/browser/locales/en-US/chrome/overrides/appstrings.properties
 +++ b/browser/locales/en-US/chrome/overrides/appstrings.properties
-@@ -3,29 +3,29 @@
+@@ -3,7 +3,7 @@
  # file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
  malformedURI2=Please check that the URL is correct and try again.
@@ -12,9 +24,10 @@ diff --git a/browser/locales/en-US/chrome/overrides/appstrings.properties b/brow
  fileAccessDenied=The file at %S is not readable.
  # %S is replaced by the uri host
  httpErrorPage=%S sent back an error.
- serverError=%S might have a temporary problem or it could have moved.
+@@ -11,22 +11,22 @@ serverError=%S might have a temporary problem or it could have moved.
  dnsNotFound2=We can’t connect to the server at %S.
  basicHttpAuthDisabled=Someone pretending to be the site could try to steal things like your username, password, or email.
+ httpAuthSchemeDisabled=The authentication method requested by the site has been disabled by your connection settings.
 -unknownProtocolFound=Firefox doesn’t know how to open this address, because one of the following protocols (%S) isn’t associated with any program or is not allowed in this context.
 -connectionFailure=Firefox can’t establish a connection to the server at %S.
 +unknownProtocolFound=Kyber Fox doesn’t know how to open this address, because one of the following protocols (%S) isn’t associated with any program or is not allowed in this context.
@@ -41,8 +54,8 @@ diff --git a/browser/locales/en-US/chrome/overrides/appstrings.properties b/brow
 +proxyConnectFailure=Kyber Fox is configured to use a proxy server that is refusing connections.
  contentEncodingError=The page you are trying to view cannot be shown because it uses an invalid or unsupported form of compression.
  unsafeContentType=The page you are trying to view cannot be shown because it is contained in a file type that may not be safe to open. Please contact the website owners to inform them of this problem.
- externalProtocolTitle=External Protocol Request
-@@ -43,9 +43,9 @@
+ malwareBlocked=The site at %S has been reported as an attack site and has been blocked based on your security preferences.
+@@ -38,9 +38,9 @@ cspBlocked=This page has a content security policy that prevents it from being l
  xfoBlocked=This page has an X-Frame-Options policy that prevents it from being loaded in this context.
  corruptedContentErrorv2=The site at %S has experienced a network protocol violation that cannot be repaired.
  ## LOCALIZATION NOTE (sslv3Used) - Do not translate "%S".
@@ -58,7 +71,7 @@ diff --git a/browser/locales/en-US/chrome/overrides/appstrings.properties b/brow
 diff --git a/dom/locales/en-US/chrome/appstrings.properties b/dom/locales/en-US/chrome/appstrings.properties
 --- a/dom/locales/en-US/chrome/appstrings.properties
 +++ b/dom/locales/en-US/chrome/appstrings.properties
-@@ -41,4 +41,4 @@
+@@ -42,4 +42,4 @@ inadequateSecurityError=The website tried to negotiate an inadequate level of se
  blockedByPolicy=Your organization has blocked access to this page or website.
  blockedByCORP=This page has not been loaded because it looks like the security configuration doesn’t match the previous page.
  invalidHeaderValue=%S sent back a header with empty characters not allowed by web security standards.
@@ -67,7 +80,7 @@ diff --git a/dom/locales/en-US/chrome/appstrings.properties b/dom/locales/en-US/
 diff --git a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl b/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
 --- a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
 +++ b/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
-@@ -487,7 +487,7 @@
+@@ -372,7 +372,7 @@ addon-detail-group-label-quarantined-domains =
  # recommendation. As such, we hard code "Firefox" and avoid personalising
  # language like the words "our" or "we".
  addon-badge-recommended4 =
@@ -76,15 +89,3 @@ diff --git a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl b/toolkit/local
  # We hard code "Mozilla" in the string below because the extensions are built
  # by Mozilla and we don't want forks to display "by Fork".
  addon-badge-line4 =
-diff --git a/browser/locales/en-US/browser/appExtensionFields.ftl b/browser/locales/en-US/browser/appExtensionFields.ftl
---- a/browser/locales/en-US/browser/appExtensionFields.ftl
-+++ b/browser/locales/en-US/browser/appExtensionFields.ftl
-@@ -14,7 +14,7 @@
- extension-firefox-compact-dark-name=Dark
- extension-firefox-compact-dark-description=A theme with a dark color scheme.
- 
--extension-firefox-alpenglow-name=Firefox Alpenglow
-+extension-firefox-alpenglow-name=Alpenglow
- extension-firefox-alpenglow-description=Use a colorful appearance for buttons, menus, and windows.
- 
- ## Theme names shown in the Firefox Themes picker in about:addons and theme add-on card,

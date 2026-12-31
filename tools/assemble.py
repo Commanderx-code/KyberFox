@@ -229,6 +229,22 @@ def _finish_tree(tree: Path, pins, touched: set[str], ublock: Path) -> None:
     )
 
 
+def with_overrides(librewolf: Path, overrides: Path, copy: Path) -> Path:
+    """LibreWolf's files with ours from overrides on top, for a Firefox that
+    LibreWolf does not support yet. The directory is named after one LibreWolf
+    tag, so moving the pin leaves the overrides behind."""
+    shutil.rmtree(copy, ignore_errors=True)
+    if not overrides.is_dir():
+        return librewolf
+    shutil.copytree(librewolf, copy, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+    for source in sorted(p for p in overrides.rglob("*") if p.is_file()):
+        rel = source.relative_to(overrides)
+        if not (copy / rel).is_file():
+            raise RuntimeError(f"override {rel} replaces no LibreWolf file")
+        shutil.copyfile(source, copy / rel)
+    return copy
+
+
 def assemble(pins, workdir: Path, allow_failed: bool = False) -> AssemblyResult:
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -237,6 +253,8 @@ def assemble(pins, workdir: Path, allow_failed: bool = False) -> AssemblyResult:
     lw = fetch_librewolf(pins, workdir)
 
     patch_dir = REPO_ROOT / "patches"
+    lw = with_overrides(lw, patch_dir / "librewolf-override" / pins.librewolf_ref,
+                        workdir / "librewolf-overridden")
     upstream = read_list(lw / "assets" / "patches.txt")
     keep = set(read_list(patch_dir / "librewolf-keep.txt"))
     drop = set(read_list(patch_dir / "librewolf-drop.txt"))

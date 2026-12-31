@@ -51,6 +51,14 @@ also carries security fixes, so it gets the same target.
 - A Kyber Fox feature that needs large changes to Firefox code needs a strong
   reason, because every Firefox update reopens it.
 
+## When LibreWolf is late
+
+LibreWolf often needs about a week for a new major Firefox version. A repaired
+copy of one of its files goes in `patches/librewolf-override/<LibreWolf tag>/`,
+under the path it has in LibreWolf's repository, and replaces that file during
+assembly. The directory applies only while that tag is pinned. Delete it when
+the pin moves.
+
 ## When the deadline is missed
 
 If a security release cannot ship within 72 hours:

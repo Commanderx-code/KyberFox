@@ -241,3 +241,18 @@ def test_missing_recommended_addons_raises(tmp_path, fake_sources):
     (mod.REPO_ROOT / "settings" / "recommended-addons.json").unlink()
     with pytest.raises(FileNotFoundError):
         mod.copy_recommended_addons(tmp_path)
+
+
+def test_librewolf_overrides_replace_files_in_a_copy(tmp_path):
+    from tools.assemble import with_overrides
+    lw, ours = tmp_path / "lw", tmp_path / "ours"
+    for root, text in ((lw, "theirs"), (ours, "ours")):
+        (root / "patches").mkdir(parents=True)
+        (root / "patches/a.patch").write_text(text)
+    assert with_overrides(lw, tmp_path / "none", tmp_path / "copy") == lw
+    copy = with_overrides(lw, ours, tmp_path / "copy")
+    assert (copy / "patches/a.patch").read_text() == "ours"
+    assert (lw / "patches/a.patch").read_text() == "theirs"
+    (ours / "patches/unknown.patch").write_text("x")
+    with pytest.raises(RuntimeError, match="replaces no LibreWolf file"):
+        with_overrides(lw, ours, tmp_path / "copy")

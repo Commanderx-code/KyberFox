@@ -1,0 +1,1060 @@
+Remove unwanted settings and add our own custom ones. This patch also includes some minor layout improvements to make navigating settings not open 500 submenus
+---
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2295,7 +2295,7 @@ pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
+ pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
+ 
+ // Global Nova redesign enabled pref
+-pref("browser.nova.enabled", true, locked);
++pref("browser.nova.enabled", true);
+ 
+ // Disable singleProfile messaging mitigation (Bug 1963213) for multiProfile feature users
+ pref("messaging-system.profile.singleProfileMessaging.disable", true);
+diff --git a/browser/components/backup/BackupService.sys.mjs b/browser/components/backup/BackupService.sys.mjs
+--- a/browser/components/backup/BackupService.sys.mjs
++++ b/browser/components/backup/BackupService.sys.mjs
+@@ -658,7 +658,7 @@ export class BackupService extends EventTarget {
+    *
+    * @see BACKUP_DIR_NAME
+    */
+-  static #backupFolderName = "Restore Firefox";
++  static #backupFolderName = "Restore Kyber Fox";
+ 
+   /**
+    * The name of the backup archive file. Should be localized.
+diff --git a/browser/components/controlcenter/content/trustPanel.inc.xhtml b/browser/components/controlcenter/content/trustPanel.inc.xhtml
+--- a/browser/components/controlcenter/content/trustPanel.inc.xhtml
++++ b/browser/components/controlcenter/content/trustPanel.inc.xhtml
+@@ -35,7 +35,6 @@
+         </html:breach-alert-panel>
+         <vbox id="trustpanel-graphic-section">
+           <hbox class="trustpanel-card-main">
+-            <image id="trustpanel-graphic-image-legacy"></image>
+             <vbox id="trustpanel-graphic-section-text" class="trustpanel-card-content">
+               <label when-connection="secure secure-ev secure-etsi secure-cert-user-overridden chrome file extension net-error-page https-only-error-page"
+                      id="trustpanel-header"
+diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -17,8 +17,6 @@ const BACKGROUND_UPDATE_CHANGED_TOPIC =
+   UpdateUtils.PER_INSTALLATION_PREFS["app.update.background.enabled"]
+     .observerTopic;
+ 
+-const NEWSLETTER_LOCALES = new Set(["en-US", "en-CA", "en-GB", "de", "fr"]);
+-
+ if (AppConstants.MOZ_UPDATER) {
+   Preferences.addAll([
+     { id: "app.update.disable_button.showUpdateHistory", type: "bool" },
+@@ -519,17 +517,6 @@ Preferences.addSetting({
+   id: "supportShareIdeas",
+ });
+ 
+-// Firefox newsletter settings
+-Preferences.addSetting({
+-  id: "newsletterSignUp",
+-  setup(emitChange) {
+-    Services.obs.addObserver(emitChange, "intl:app-locales-changed");
+-    return () =>
+-      Services.obs.removeObserver(emitChange, "intl:app-locales-changed");
+-  },
+-  visible: () => NEWSLETTER_LOCALES.has(Services.locale.appLocaleAsBCP47),
+-});
+-
+ SettingGroupManager.registerGroups({
+   updates: {
+     l10nId: "update-application-heading",
+@@ -647,36 +634,8 @@ SettingGroupManager.registerGroups({
+             control: "moz-box-link",
+             supportPage: "preferences",
+           },
+-          {
+-            id: "supportShareIdeas",
+-            l10nId: "support-share-ideas",
+-            control: "moz-box-link",
+-            controlAttrs: {
+-              href: "https://connect.mozilla.org/",
+-            },
+-          },
+         ],
+       },
+     ],
+   },
+-  newsletter: {
+-    l10nId: "newsletter-settings-heading",
+-    iconSrc: "chrome://global/skin/icons/newsfeed.svg",
+-    headingLevel: 2,
+-    items: [
+-      {
+-        id: "newsletterSignUp",
+-        l10nId: "newsletter-sign-up-link",
+-        control: "moz-box-link",
+-        controlAttrs: {
+-          href: `https://www.firefox.com/newsletter/?${new URLSearchParams({
+-            utm_source: "firefox-settings",
+-            utm_campaign: "newsletter-signup",
+-            utm_medium: "referral",
+-            utm_content: "about-firefox",
+-          })}`,
+-        },
+-      },
+-    ],
+-  },
+ });
+diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/components/preferences/config/account-sync.mjs
+--- a/browser/components/preferences/config/account-sync.mjs
++++ b/browser/components/preferences/config/account-sync.mjs
+@@ -49,6 +49,7 @@ Preferences.addAll([
+   { id: "services.sync.engine.prefs", type: "bool" },
+   // Dismissable Migration Notification
+   { id: "services.sync.cwtsMigrationNotification.dismissed", type: "bool" },
++  { id: "identity.fxaccounts.enabled", type: "bool" },
+ ]);
+ 
+ /**
+@@ -874,11 +875,27 @@ let perDeviceSyncEnabled = Services.prefs.getBoolPref(
+   false
+ );
+ 
++Preferences.addSetting({
++  id: "kyberfoxSync",
++  pref: "identity.fxaccounts.enabled",
++  onUserChange() {
++    confirmRestartPrompt(
++      Services.prefs.getBoolPref("identity.fxaccounts.enabled"),
++      1,
++      true,
++      false
++    ).then(buttonIndex => {
++      if (buttonIndex == CONFIRM_RESTART_PROMPT_RESTART_NOW) {
++          Services.startup.quit(
++            Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart
++          );
++          return
++        }
++    });
++  }
++});
++
+ SettingGroupManager.registerGroups({
+-  defaultBrowserSync: createDefaultBrowserConfig({
+-    includeIsDefaultPane: false,
+-    hiddenFromSearch: true,
+-  }),
+   accountDisabled: {
+     hidden: accountsEnabled,
+     items: [
+@@ -890,6 +907,10 @@ SettingGroupManager.registerGroups({
+         supportPage: "managed-browser-firefox",
+         headingLevel: 2,
+       },
++      {
++        id: "kyberfoxSync",
++        l10nId: "kyberfox-sync-checkbox2",
++      },
+     ],
+   },
+   account: {
+@@ -987,6 +1008,10 @@ SettingGroupManager.registerGroups({
+           },
+         ],
+       },
++      {
++        id: "kyberfoxSync",
++        l10nId: "kyberfox-sync-checkbox2",
++      },
+     ],
+   },
+   sync: {
+diff --git a/browser/components/preferences/config/appearance.mjs b/browser/components/preferences/config/appearance.mjs
+--- a/browser/components/preferences/config/appearance.mjs
++++ b/browser/components/preferences/config/appearance.mjs
+@@ -59,6 +59,8 @@ Preferences.addAll([
+   { id: "layout.css.prefers-color-scheme.content-override", type: "int" },
+   { id: PREF_UI_DENSITY, type: "int" },
+   { id: "browser.touchmode.auto", type: "bool" },
++  { id: "toolkit.legacyUserProfileCustomizations.stylesheets", type: "bool" },
++  { id: "browser.nova.enabled", type: "bool" },
+ ]);
+ 
+ Preferences.addSetting({
+@@ -259,6 +261,37 @@ Preferences.addSetting({
+   },
+ });
+ 
++Preferences.addSetting({
++  id: "kyberfoxUserChrome",
++  pref: "toolkit.legacyUserProfileCustomizations.stylesheets",
++});
++
++Preferences.addSetting({
++  id: "kyberfoxNova",
++  pref: "browser.nova.enabled",
++});
++
++Preferences.addSetting({
++  id: "kyberfoxRFPWarning",
++  deps: ["kyberfoxRFP"],
++  visible: ({kyberfoxRFP}) => {
++    const interval = setInterval(() => {
++      const chooser = document.getElementById("web-appearance-chooser");
++      if (chooser) {
++        clearInterval(interval);
++        if (kyberfoxRFP.value) {
++          chooser.style.opacity = "0.3";
++          chooser.style.pointerEvents = "none";
++        } else {
++          chooser.style.opacity = "1";
++          chooser.style.pointerEvents = "all";
++        }
++      }
++    }, 100);
++    return kyberfoxRFP.value;
++  },
++});
++
+ SettingGroupManager.registerGroups({
+   appearance: {
+     l10nId: "appearance-group2",
+@@ -273,6 +306,12 @@ SettingGroupManager.registerGroups({
+           role: "status",
+         },
+       },
++      {
++        id: "kyberfoxRFPWarning",
++        l10nId: "kyberfox-rfp-warning",
++        supportPage: "rfp-theme",
++        control: "moz-message-bar",
++      },
+       {
+         id: "web-appearance-chooser",
+         control: "moz-visual-picker",
+@@ -367,6 +406,14 @@ SettingGroupManager.registerGroups({
+           href: "about:addons",
+         },
+       },
++      {
++        id: "kyberfoxNova",
++        l10nId: "kyberfox-nova-checkbox2",
++      },
++      {
++        id: "kyberfoxUserChrome",
++        l10nId: "kyberfox-styling-checkbox2",
++      },
+     ],
+   },
+   browserIconEntry: {
+diff --git a/browser/components/preferences/config/default-browser.mjs b/browser/components/preferences/config/default-browser.mjs
+--- a/browser/components/preferences/config/default-browser.mjs
++++ b/browser/components/preferences/config/default-browser.mjs
+@@ -76,17 +76,13 @@ export function createDefaultBrowserConfig({
+ } = {}) {
+   const isDefaultPane = {
+     id: "isDefaultPane",
+-    l10nId: "is-default-browser-2",
++    l10nId: "kyberfox-is-default-browser-2",
+     control: "moz-promo",
+-    controlAttrs: {
+-      imagesrc: "chrome://global/skin/illustrations/kit-happy.svg",
+-      imagedisplay: "cover",
+-    },
+   };
+ 
+   const isNotDefaultPane = {
+     id: "isNotDefaultPane",
+-    l10nId: "is-not-default-browser-2",
++    l10nId: "kyberfox-is-not-default-browser-2",
+     control: "moz-promo",
+     options: [
+       {
+@@ -100,10 +96,6 @@ export function createDefaultBrowserConfig({
+         },
+       },
+     ],
+-    controlAttrs: {
+-      imagesrc: "chrome://global/skin/illustrations/kit-concerned.svg",
+-      imagedisplay: "cover",
+-    },
+   };
+ 
+   const items = includeIsDefaultPane
+diff --git a/browser/components/preferences/config/languages.mjs b/browser/components/preferences/config/languages.mjs
+--- a/browser/components/preferences/config/languages.mjs
++++ b/browser/components/preferences/config/languages.mjs
+@@ -20,6 +20,7 @@ Preferences.addAll([
+   { id: "privacy.spoof_english", type: "int" },
+   { id: "layout.spellcheckDefault", type: "int" },
+   { id: "browser.translations.automaticallyPopup", type: "bool" },
++  { id: "browser.translations.enable", type: "bool" },
+ ]);
+ 
+ /**
+@@ -830,12 +831,21 @@ Preferences.addSetting(
+ 
+ Preferences.addSetting({
+   id: "offerTranslations",
+-  pref: "browser.translations.automaticallyPopup",
++  pref: "browser.translations.enable",
+   deps: ["aiControlDefault", "aiControlTranslations"],
+   visible: ({ aiControlDefault, aiControlTranslations }) =>
+     canShowAiFeature(aiControlTranslations, aiControlDefault),
+ });
+ 
++Preferences.addSetting({
++  id: "offerTranslationsPopup",
++  pref: "browser.translations.automaticallyPopup",
++  deps: ["offerTranslations"],
++  disabled: ({ offerTranslations }) => {
++    return !offerTranslations.value;
++  },
++});
++
+ Preferences.addSetting({
+   id: "checkSpelling",
+   pref: "layout.spellcheckDefault",
+@@ -962,6 +972,10 @@ SettingGroupManager.registerGroups({
+         id: "offerTranslations",
+         l10nId: "settings-translations-offer-to-translate-label",
+       },
++      {
++        id: "offerTranslationsPopup",
++        l10nId: "translations-manage-autopopup",
++      },
+       {
+         id: "translationsManageButton",
+         loadPane: "translations",
+diff --git a/browser/components/preferences/config/privacy.mjs b/browser/components/preferences/config/privacy.mjs
+--- a/browser/components/preferences/config/privacy.mjs
++++ b/browser/components/preferences/config/privacy.mjs
+@@ -455,6 +455,31 @@ Preferences.addAll([
+ 
+   // Privacy segmentation section
+   { id: "browser.dataFeatureRecommendations.enabled", type: "bool" },
++
++  // IPv6
++  { id: "network.dns.disableIPv6", type: "bool" },
++  // WebGL
++  //{ id: "kyberfox.webgl.prompt", type: "bool" }, // Already added (see lw-permissions.patch)
++  { id: "kyberfox.webgl.prompt.hide", type: "bool" },
++  // Automatically Update Extensions
++  { id: "extensions.update.enabled", type: "bool" },
++  { id: "extensions.update.autoUpdateDefault", type: "bool" },
++  // XOrigin referrers
++  { id: "network.http.referer.XOriginPolicy", type: "int" },
++  // Harden
++  { id: "privacy.resistFingerprinting.letterboxing", type: "bool" },
++  // Google Safe Browsing
++  //{ id: "browser.safebrowsing.malware.enabled", type: "bool" }, // Already loaded
++  //{ id: "browser.safebrowsing.phishing.enabled", type: "bool" },
++  //{ id: "browser.safebrowsing.blockedURIs.enabled", type: "bool" },
++  //{ id: "browser.safebrowsing.provider.google4.gethashURL", type: "string" },
++  //{ id: "browser.safebrowsing.provider.google4.updateURL", type: "string" },
++  //{ id: "browser.safebrowsing.provider.google.gethashURL", type: "string" },
++  //{ id: "browser.safebrowsing.provider.google.updateURL", type: "string" },
++  /**** Prefs that require changing a lockPref ****/
++  // Google safe browsing check downloads
++  //{ id: "browser.safebrowsing.downloads.enabled", type: "bool" }, //Also already added
++  { id: "kyberfox.jit.enabled-by-default", type: "bool" },
+ ]);
+ 
+ if (SECURITY_PRIVACY_STATUS_CARD_ENABLED) {
+@@ -512,6 +537,75 @@ if (SECURITY_PRIVACY_STATUS_CARD_ENABLED) {
+   ]);
+ }
+ 
++Preferences.addSetting({
++  id: "kyberfoxExtensionUpdateEnabled",
++  pref: "extensions.update.enabled",
++});
++Preferences.addSetting({
++  id: "kyberfoxExtensionAutoUpdateEnabled",
++  pref: "extensions.update.autoUpdateDefault",
++});
++Preferences.addSetting({
++  id: "kyberfoxExtensionUpdate",
++  deps: ["kyberfoxExtensionUpdateEnabled","kyberfoxExtensionAutoUpdateEnabled"],
++  get: (_, deps) => deps.kyberfoxExtensionUpdateEnabled.value && deps.kyberfoxExtensionAutoUpdateEnabled.value,
++  set: (value, deps) => {
++      deps.kyberfoxExtensionUpdateEnabled.value = value;
++      deps.kyberfoxExtensionAutoUpdateEnabled.value = value;
++  },
++});
++Preferences.addSetting({
++  id: "kyberfoxIPv6",
++  pref: "network.dns.disableIPv6",
++  get: value => !value,
++  set: value => !value,
++});
++
++Preferences.addSetting({
++  id: "kyberfoxCrossOrigin",
++  pref: "network.http.referer.XOriginPolicy",
++  get: value => {
++    if (value == 2) {
++      return true;
++    } else {
++      return false;
++    }
++  },
++  set: value => value ? 2 : 0,
++});
++
++Preferences.addSetting({
++  id: "kyberfoxRFP",
++  pref: "privacy.resistFingerprinting",
++});
++Preferences.addSetting({
++  id: "kyberfoxLetterboxing",
++  pref: "privacy.resistFingerprinting.letterboxing",
++});
++
++Preferences.addSetting({
++  id: "kyberfoxWebGLPrompt",
++  pref: "kyberfox.webgl.prompt",
++  get: value => !value,
++  set: value => !value,
++});
++Preferences.addSetting({
++  id: "kyberfoxWebGLPromptHide",
++  pref: "kyberfox.webgl.prompt.hide",
++  deps: ["kyberfoxWebGLPrompt"],
++  disabled: ({kyberfoxWebGLPrompt}) => {
++    return kyberfoxWebGLPrompt.value;
++  },
++});
++
++
++Preferences.addSetting({
++  id: "kyberfoxJIT",
++  pref: "kyberfox.jit.enabled-by-default",
++  get: value => !value,
++  set: value => !value,
++});
++
+ SettingGroupManager.registerGroups({
+   httpsOnly: {
+     l10nId: "httpsonly-group",
+@@ -588,38 +682,6 @@ SettingGroupManager.registerGroups({
+       },
+     ],
+   },
+-  browsingProtection: {
+-    l10nId: "browsing-protection-group2",
+-    headingLevel: 2,
+-    items: [
+-      {
+-        id: "enableSafeBrowsing",
+-        l10nId: "security-enable-safe-browsing",
+-        supportPage: "phishing-malware",
+-        control: "moz-checkbox",
+-        items: [
+-          {
+-            id: "blockDownloads",
+-            l10nId: "security-block-downloads",
+-          },
+-          {
+-            id: "blockUncommonUnwanted",
+-            l10nId: "security-block-uncommon-software",
+-          },
+-        ],
+-      },
+-      {
+-        id: "safeBrowsingWarningMessageBox",
+-        l10nId: "security-safe-browsing-warning",
+-        control: "moz-message-bar",
+-        controlAttrs: {
+-          type: "warning",
+-          dismissable: true,
+-          role: "status",
+-        },
+-      },
+-    ],
+-  },
+   nonTechnicalPrivacy: {
+     l10nId: "non-technical-privacy-heading",
+     iconSrc: "chrome://browser/skin/controlcenter/tracking-protection.svg",
+@@ -655,37 +717,44 @@ SettingGroupManager.registerGroups({
+           role: "status",
+         },
+       },
+-    ],
+-  },
+-  securityPrivacyStatus: {
+-    card: "never",
+-    items: [
+       {
+-        id: "privacyCard",
+-        control: "security-privacy-card",
++        id: "kyberfoxExtensionUpdate",
++        l10nId: "kyberfox-extension-update-checkbox2",
++      },
++      {
++        id: "kyberfoxIPv6",
++        l10nId: "kyberfox-ipv6-checkbox2",
++      },
++      {
++        id: "kyberfoxCrossOrigin",
++        l10nId: "kyberfox-xorigin-ref-checkbox2",
++      },
++      {
++        id: "kyberfoxJIT",
++        l10nId: "kyberfox-jit-checkbox2",
++        supportPage: "jit-toggle",
+       },
+     ],
+   },
+-  securityPrivacyWarnings: {
+-    card: "never",
++  fingerPrinting: {
++    l10nId: "kyberfox-broken-heading2",
++    headingLevel: 2,
+     items: [
+       {
+-        id: "warningCard",
+-        subcategory: "security-warning-card",
+-        l10nId: "security-privacy-issue-card",
+-        control: "moz-card",
+-        controlAttrs: {
+-          type: "accordion",
+-        },
+-        items: [
+-          {
+-            id: "securityWarningsGroup",
+-            control: "moz-box-group",
+-            controlAttrs: {
+-              type: "list",
+-            },
+-          },
+-        ],
++        id: "kyberfoxRFP",
++        l10nId: "kyberfox-rfp-checkbox2",
++      },
++      {
++        id: "kyberfoxLetterboxing",
++        l10nId: "kyberfox-letterboxing-checkbox2",
++      },
++      {
++        id: "kyberfoxWebGLPrompt",
++        l10nId: "kyberfox-webgl-checkbox2",
++      },
++      {
++        id: "kyberfoxWebGLPromptHide",
++        l10nId: "kyberfox-webgl-prompt-checkbox2",
+       },
+     ],
+   },
+@@ -752,10 +821,6 @@ SettingGroupManager.registerGroups({
+           },
+         ],
+       },
+-      {
+-        id: "deleteOnClose",
+-        l10nId: "sitedata-delete-on-close2",
+-      },
+     ],
+   },
+   networkProxy: {
+@@ -826,13 +891,10 @@ SettingGroupManager.registerGroups({
+     ],
+   },
+   historyAdvanced: {
+-    l10nId: "history-custom-section-header",
++    l10nId: "history-section-header",
++    iconSrc: "chrome://browser/skin/history.svg",
+     headingLevel: 2,
+     items: [
+-      {
+-        id: "privateBrowsingAutoStart",
+-        l10nId: "history-private-browsing-permanent",
+-      },
+       {
+         id: "rememberHistory",
+         l10nId: "history-remember-browser-option",
+@@ -1027,19 +1089,15 @@ SettingGroupManager.registerGroups({
+   },
+   etpAdvanced: {
+     headingLevel: 2,
+-    l10nId: "preferences-etp-advanced-settings-group",
++    l10nId: "kyberfox-etp",
+     supportPage: "enhanced-tracking-protection",
++    iconSrc: "chrome://browser/skin/controlcenter/tracking-protection.svg",
+     items: [
+       {
+         id: "contentBlockingCategoryRadioGroup",
+         control: "moz-radio-group",
+         l10nId: "preferences-etp-level-radio-group",
+         options: [
+-          {
+-            id: "etpLevelStandard",
+-            value: "standard",
+-            l10nId: "preferences-etp-level-standard",
+-          },
+           {
+             id: "etpLevelStrict",
+             subcategory: "etp-strict-control",
+@@ -1061,20 +1119,6 @@ SettingGroupManager.registerGroups({
+               },
+             ],
+           },
+-          {
+-            id: "etpLevelCustom",
+-            subcategory: "etp-custom-control",
+-            value: "custom",
+-            l10nId: "preferences-etp-level-custom",
+-            items: [
+-              {
+-                id: "etpCustomizeButton",
+-                l10nId: "preferences-etp-customize-button",
+-                loadPane: "etpCustomize",
+-                control: "moz-box-button",
+-              },
+-            ],
+-          },
+         ],
+       },
+       {
+@@ -1090,12 +1134,6 @@ SettingGroupManager.registerGroups({
+           },
+         ],
+       },
+-      {
+-        id: "rfpWarning",
+-        control: "moz-message-bar",
+-        l10nId: "preferences-etp-rfp-warning-message",
+-        supportPage: "resist-fingerprinting",
+-      },
+       {
+         id: "etpLevelWarning",
+         control: "moz-promo",
+diff --git a/browser/components/preferences/config/tabs-browsing.mjs b/browser/components/preferences/config/tabs-browsing.mjs
+--- a/browser/components/preferences/config/tabs-browsing.mjs
++++ b/browser/components/preferences/config/tabs-browsing.mjs
+@@ -111,6 +111,15 @@ Preferences.addAll([
+ 
+   // Browser layout
+   { id: "sidebar.verticalTabs", type: "bool" },
++
++  // Clipboard autocopy/paste
++  { id: "clipboard.autocopy", type: "bool" },
++  { id: "middlemouse.paste", type: "bool" },
++
++  // DRM/h264
++  { id: "media.gmp-manager.updateEnabled", type: "bool" },
++  { id: "media.gmp-gmpopenh264.enabled", type: "bool" },
++  { id: "media.gmp-widevinecdm.enabled", type: "bool" },
+ ]);
+ 
+ if (lazy.AppConstants.platform === "win") {
+@@ -137,6 +146,37 @@ if (srdEnabled) {
+   ]);
+ }
+ 
++Preferences.addSetting({
++  id: "kyberfoxAutocopy",
++  pref: "clipboard.autocopy",
++});
++Preferences.addSetting({
++  id: "kyberfoxPaste",
++  pref: "middlemouse.paste",
++});
++Preferences.addSetting({
++  id: "kyberfoxMiddleClick",
++  deps: ["kyberfoxAutocopy", "kyberfoxPaste"],
++  get: (_, deps) => deps.kyberfoxAutocopy.value && deps.kyberfoxPaste.value,
++  set: (value, deps) => {
++    deps.kyberfoxAutocopy.value = value;
++    deps.kyberfoxPaste.value = value;
++  },
++});
++
++Preferences.addSetting({
++  id: "kyberfoxGMPManager",
++  pref: "media.gmp-manager.updateEnabled",
++});
++Preferences.addSetting({
++  id: "kyberfoxGMPh264Enabled",
++  pref: "media.gmp-gmpopenh264.enabled",
++});
++Preferences.addSetting({
++  id: "kyberfoxGMPWidevineEnabled",
++  pref: "media.gmp-widevinecdm.enabled",
++});
++
+ // Tabs settings
+ 
+ // "Opening" tabs settings
+@@ -604,6 +644,7 @@ Preferences.addSetting({
+ Preferences.addSetting({
+   id: "playDRMContent",
+   pref: "media.eme.enabled",
++  deps: ["kyberfoxGMPManager", "kyberfoxGMPWidevineEnabled", "kyberfoxh264"],
+   visible: () => {
+     if (!Services.prefs.getBoolPref("browser.eme.ui.enabled", false)) {
+       return false;
+@@ -617,6 +658,26 @@ Preferences.addSetting({
+     }
+     return true;
+   },
++  get: (val, deps) =>
++    val &&
++    deps.kyberfoxGMPManager.value &&
++    deps.kyberfoxGMPWidevineEnabled.value,
++  set: (val, deps) => {
++    deps.kyberfoxGMPManager.value = val || deps.kyberfoxh264.value;
++    deps.kyberfoxGMPWidevineEnabled.value = val;
++    return val;
++  },
++});
++
++Preferences.addSetting({
++  id: "kyberfoxh264",
++  deps: ["kyberfoxGMPManager", "kyberfoxGMPh264Enabled", "playDRMContent"],
++  get: (_, deps) =>
++    deps.kyberfoxGMPManager.value && deps.kyberfoxGMPh264Enabled.value,
++  set: (val, deps) => {
++    deps.kyberfoxGMPManager.value = val || deps.playDRMContent.value;
++    deps.kyberfoxGMPh264Enabled.value = val;
++  },
+ });
+ 
+ // Performance settings
+@@ -654,16 +715,6 @@ Preferences.addSetting({
+   },
+ });
+ 
+-// Recommendations settings
+-Preferences.addSetting({
+-  id: "cfrRecommendations",
+-  pref: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+-});
+-Preferences.addSetting({
+-  id: "cfrRecommendations-features",
+-  pref: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
+-});
+-
+ // Browser layout settings
+ Preferences.addSetting({
+   id: "browserLayoutRadioGroup",
+@@ -860,6 +911,16 @@ SettingGroupManager.registerGroups({
+       },
+     ],
+   },
++  mouse: {
++    l10nId: "kyberfox-mouse-heading2",
++    headingLevel: 2,
++    items: [
++      {
++        id: "kyberfoxMiddleClick",
++        l10nId: "kyberfox-autocopy-checkbox2",
++      },
++    ],
++  },
+   media: {
+     l10nId: "settings-media-group",
+     headingLevel: 2,
+@@ -882,6 +943,11 @@ SettingGroupManager.registerGroups({
+         l10nId: "play-drm-content",
+         supportPage: "drm-content",
+       },
++      {
++        id: "kyberfoxh264",
++        l10nId: "kyberfox-h264",
++        supportPage: "open-h264-plugin-firefox",
++      },
+     ],
+   },
+   performance: {
+@@ -900,25 +966,6 @@ SettingGroupManager.registerGroups({
+       },
+     ],
+   },
+-  recommendations: {
+-    l10nId: "recommendations-group",
+-    headingLevel: 2,
+-    iconSrc: "chrome://browser/skin/lightning-bolt.svg",
+-    items: [
+-      {
+-        id: "cfrRecommendations",
+-        l10nId: "browsing-cfr-recommendations",
+-        supportPage: "extensionrecommendations",
+-        subcategory: "cfraddons",
+-      },
+-      {
+-        id: "cfrRecommendations-features",
+-        l10nId: "browsing-cfr-features",
+-        supportPage: "extensionrecommendations",
+-        subcategory: "cfrfeatures",
+-      },
+-    ],
+-  },
+   // Bug 2028609: the following sections are needed to ensure settings keep
+   // working in legacy views, and can be removed when the pref is flipped
+   drm: {
+@@ -950,18 +997,6 @@ SettingGroupManager.registerGroups({
+           },
+         ],
+       },
+-      {
+-        id: "cfrRecommendations",
+-        l10nId: "browsing-cfr-recommendations",
+-        supportPage: "extensionrecommendations",
+-        subcategory: "cfraddons",
+-      },
+-      {
+-        id: "cfrRecommendations-features",
+-        l10nId: "browsing-cfr-features",
+-        supportPage: "extensionrecommendations",
+-        subcategory: "cfrfeatures",
+-      },
+       {
+         id: "linkPreviewEnabled",
+         l10nId: "link-preview-settings-enable",
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -251,7 +251,7 @@ const CONFIG_PANES = Object.freeze({
+   about: {
+     l10nId: "about-firefox-header",
+     iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
+-    groupIds: ["updates", "support", "newsletter"],
++    groupIds: ["updates", "support"],
+     module: "chrome://browser/content/preferences/config/about-firefox.mjs",
+     visible: () => srdSectionPrefs.all,
+   },
+@@ -304,7 +304,6 @@ const CONFIG_PANES = Object.freeze({
+       "httpsOnly",
+       "networkProxy",
+       "privacyPanel",
+-      "browsingProtection",
+       "certificates",
+     ],
+   },
+@@ -443,13 +442,12 @@ const CONFIG_PANES = Object.freeze({
+     l10nId: "pane-privacy-section",
+     iconSrc: "chrome://browser/skin/preferences/category-privacy-security.svg",
+     groupIds: [
+-      "securityPrivacyStatus",
+-      "securityPrivacyWarnings",
+-      "etpStatus",
++      "etpAdvanced",
+       "ipprotection",
+       "cookiesAndSiteData",
+-      "history",
++      "historyAdvanced",
+       "nonTechnicalPrivacy",
++      "fingerPrinting",
+       "dnsOverHttps",
+       "connectionLink",
+     ],
+@@ -471,7 +469,6 @@ const CONFIG_PANES = Object.freeze({
+     l10nId: "account-sync-section",
+     iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
+     groupIds: [
+-      "defaultBrowserSync",
+       "accountDisabled",
+       "account",
+       "sync",
+@@ -496,10 +493,10 @@ const CONFIG_PANES = Object.freeze({
+       "browserLayout",
+       "tabs",
+       "pageNavigation",
++      "mouse",
+       "keyboardShortcuts",
+       "media",
+       "performance",
+-      "recommendations",
+     ],
+     iconSrc: "chrome://global/skin/icons/cursor-arrow.svg",
+     module: "chrome://browser/content/preferences/config/tabs-browsing.mjs",
+@@ -638,7 +635,6 @@ function init_all() {
+     gotoPref(event.target.view);
+   });
+ 
+-  maybeDisplayPoliciesNotice();
+   maybeDisplayTLSKeyLoggingNotice();
+ 
+   window.addEventListener("hashchange", onHashChange);
+diff --git a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
+--- a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
++++ b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
+@@ -106,6 +106,7 @@ export class AboutPreferences {
+         type: "bool",
+         inverted: true,
+       },
++      { id: "kyberfox.externalWallpapers.enabled", type: "bool" },
+       {
+         id: "browser.newtabpage.activity-stream.system.showWeather",
+         type: "bool",
+@@ -246,6 +247,11 @@ export class AboutPreferences {
+       });
+     }
+ 
++    Preferences.addSetting({
++      id: "kyberfoxExternalWallpapers",
++      pref: "kyberfox.externalWallpapers.enabled",
++    });
++
+     // Search
+     Preferences.addSetting({
+       id: "webSearch",
+@@ -491,6 +497,11 @@ export class AboutPreferences {
+             type: "info",
+           },
+         },
++        {
++          id: "kyberfoxExternalWallpapers",
++          l10nId: "kyberfox-external-wallpapers",
++          control: "moz-toggle",
++        },
+         {
+           id: "chooseWallpaper",
+           l10nId: "home-prefs-choose-wallpaper-link2",
+@@ -641,39 +652,6 @@ export class AboutPreferences {
+             },
+           ],
+         },
+-        {
+-          id: "supportFirefox",
+-          subcategory: "support-firefox",
+-          l10nId: "home-prefs-support-firefox-header-srd",
+-          control: "moz-toggle",
+-          items: [
+-            {
+-              id: "sponsoredShortcuts",
+-              l10nId: "home-prefs-shortcuts-by-option-sponsored-srd",
+-            },
+-            {
+-              id: "sponsoredStories",
+-              l10nId: "home-prefs-recommended-by-option-sponsored-stories-srd",
+-            },
+-            {
+-              id: "supportFirefoxPromo",
+-              l10nId: "home-prefs-mission-message2",
+-              control: "moz-promo",
+-              options: [
+-                {
+-                  control: "a",
+-                  l10nId: "home-prefs-mission-message-learn-more-link-srd",
+-                  slot: "support-link",
+-                  controlAttrs: {
+-                    is: "moz-support-link",
+-                    "support-page": "sponsor-privacy",
+-                    "utm-content": "inproduct",
+-                  },
+-                },
+-              ],
+-            },
+-          ],
+-        },
+       ],
+     };
+   }
+diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
+--- a/browser/themes/shared/jar.inc.mn
++++ b/browser/themes/shared/jar.inc.mn
+@@ -304,7 +304,7 @@
+   skin/classic/browser/search-indicator-badge-add.svg          (../shared/search/search-indicator-badge-add.svg)
+   skin/classic/browser/searchbar.css                           (../shared/search/searchbar.css)
+ 
+-  skin/classic/browser/sidebar/firefox.svg                     (../shared/sidebar/firefox.svg)
++  skin/classic/browser/sidebar/firefox.svg                     (../shared/sidebar/kyberfox.svg)
+   skin/classic/browser/sidebar/gmail.svg                       (../shared/sidebar/gmail.svg)
+   skin/classic/browser/sidebar/slack.svg                       (../shared/sidebar/slack.svg)
+   skin/classic/browser/sidebar/kit-history-import.svg         (../shared/sidebar/kit-history-import.svg)
+diff --git a/browser/themes/shared/sidebar/kyberfox.svg b/browser/themes/shared/sidebar/kyberfox.svg
+new file mode 100644
+--- /dev/null
++++ b/browser/themes/shared/sidebar/kyberfox.svg
+@@ -0,0 +1,91 @@
++<?xml version="1.0" encoding="UTF-8" standalone="no"?>
++<!-- Created with Inkscape (http://www.inkscape.org/) -->
++
++<svg
++   width="26"
++   height="26"
++   viewBox="0 0 67.733337 67.733337"
++   version="1.1"
++   id="svg8"
++   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
++   sodipodi:docname="kyberfox.svg"
++   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
++   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
++   xmlns="http://www.w3.org/2000/svg"
++   xmlns:svg="http://www.w3.org/2000/svg"
++   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
++   xmlns:cc="http://creativecommons.org/ns#"
++   xmlns:dc="http://purl.org/dc/elements/1.1/">
++  <sodipodi:namedview
++     id="base"
++     pagecolor="#ffffff"
++     bordercolor="#666666"
++     borderopacity="1.0"
++     inkscape:pageopacity="0.0"
++     inkscape:pageshadow="2"
++     inkscape:zoom="2.8284271"
++     inkscape:cx="107.83379"
++     inkscape:cy="120.20815"
++     inkscape:document-units="mm"
++     inkscape:current-layer="svg8"
++     showgrid="false"
++     inkscape:window-width="1916"
++     inkscape:window-height="1021"
++     inkscape:window-x="0"
++     inkscape:window-y="0"
++     inkscape:window-maximized="0"
++     inkscape:showpageshadow="false"
++     units="px"
++     fit-margin-top="0"
++     fit-margin-left="0"
++     fit-margin-right="0"
++     fit-margin-bottom="0"
++     inkscape:pagecheckerboard="0"
++     inkscape:deskcolor="#d1d1d1" />
++  <defs
++     id="defs2" />
++  <metadata
++     id="metadata5">
++    <rdf:RDF>
++      <cc:Work
++         rdf:about="">
++        <dc:format>image/svg+xml</dc:format>
++        <dc:type
++           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
++      </cc:Work>
++    </rdf:RDF>
++  </metadata>
++  <g
++     inkscape:label="Layer 1"
++     inkscape:groupmode="layer"
++     id="layer1"
++     transform="translate(-42.106554,-153.8982)">
++    <circle
++       style="fill:#ffffff;fill-opacity:1.0;stroke:none;stroke-width:0.53545821;stroke-miterlimit:4;stroke-dasharray:none"
++       id="path875"
++       cx="75.973221"
++       cy="187.76486"
++       r="33.866669" />
++    <path
++       style="fill:#000000;stroke-width:0.13229167;fill-opacity:1.0"
++       d="m 72.543594,214.67719 c -4.744093,-0.60875 -9.281981,-2.49991 -13.241953,-5.51858 -1.29157,-0.98455 -3.714943,-3.42363 -4.772834,-4.80375 -2.96241,-3.86476 -4.804479,-8.2508 -5.41218,-12.88661 -0.260164,-1.98464 -0.258719,-5.63349 0.0029,-7.44738 1.308078,-9.0677 7.01463,-16.8454 15.20915,-20.72918 3.811512,-1.80647 7.300266,-2.57114 11.730683,-2.57114 7.165903,0 13.5265,2.56749 18.680882,7.54063 2.483054,2.39575 4.148141,4.66808 5.573968,7.60677 1.92868,3.9751 2.70979,7.43276 2.70979,11.99526 0,6.00619 -1.7345,11.24407 -5.336957,16.11672 -1.070527,1.44797 -3.161747,3.64749 -4.549468,4.78507 -3.806562,3.12041 -8.658642,5.23183 -13.473174,5.86296 -1.663528,0.21807 -5.593318,0.24524 -7.120854,0.0492 z m 10.041381,-4.86547 c 2.898391,-0.91366 5.260364,-2.14146 7.540624,-3.91979 1.212494,-0.9456 3.308223,-3.06144 4.186916,-4.22711 2.38328,-3.16162 4.004927,-7.12196 4.482067,-10.94597 0.229814,-1.84182 0.09634,-5.73827 -0.2545,-7.4296 -0.9294,-4.48046 -2.931647,-8.26499 -6.086007,-11.50342 -1.966575,-2.01898 -3.756882,-3.34972 -6.060203,-4.50458 -3.495001,-1.75236 -6.489835,-2.46043 -10.423481,-2.46442 -4.164073,-0.004 -7.815325,0.95024 -11.429055,2.98766 -3.289753,1.85476 -6.690628,5.25952 -8.553227,8.563 -1.371786,2.43299 -2.37583,5.32029 -2.767595,7.95869 -0.256867,1.72991 -0.261933,5.16508 -0.01006,6.82145 0.504067,3.31489 1.761474,6.59111 3.584314,9.33904 0.995409,1.50058 0.964154,1.48393 1.842248,0.98153 1.570774,-0.8987 1.980396,-1.33342 2.836087,-3.00984 1.000624,-1.96036 2.070459,-3.6735 3.037094,-4.86332 1.115822,-1.37347 1.269228,-1.61793 1.828988,-2.9147 0.281654,-0.65249 0.786977,-1.61074 1.122938,-2.12943 l 0.61084,-0.94309 -0.79023,-0.77671 c -1.049647,-1.03168 -1.922751,-2.2016 -2.087012,-2.79651 -0.167761,-0.60758 0.03021,-0.9466 0.818744,-1.40207 0.797354,-0.46057 1.367585,-0.5929 3.498657,-0.81193 1.037629,-0.10665 2.164153,-0.30199 2.518962,-0.43681 0.353024,-0.13414 1.407825,-0.70824 2.344001,-1.27579 2.702947,-1.63863 2.931619,-1.72344 4.552111,-1.68831 1.368686,0.0297 1.371262,0.0291 2.182813,-0.46143 1.700674,-1.02802 4.14305,-2.88289 7.357044,-5.58733 0.61632,-0.5186 1.21002,-0.92569 1.31934,-0.90464 0.45462,0.0876 1.289567,2.13636 1.416407,3.47562 0.07693,0.81225 -0.08023,1.6155 -0.562014,2.87261 -0.13146,0.34301 -0.19208,0.67043 -0.134706,0.7276 0.13774,0.13726 0.610706,-0.4535 0.610706,-0.76279 0,-0.39435 0.261127,-0.43936 0.616327,-0.10623 0.258235,0.24218 0.480842,0.31151 1.000202,0.31151 0.567073,0 0.707447,0.0526 0.928773,0.3479 0.375574,0.50112 0.463647,1.86688 0.176201,2.73231 -0.279641,0.84191 -1.124801,1.81287 -1.891829,2.17341 -0.686334,0.32262 -2.075841,1.67928 -2.726081,2.66164 -0.248906,0.37604 -0.715586,1.15995 -1.037066,1.74204 -0.321487,0.58208 -0.86074,1.46154 -1.19834,1.95436 -0.664294,0.96972 -1.233147,2.3224 -1.782214,4.23798 -0.322553,1.1253 -0.34962,1.41826 -0.362953,3.92797 -0.01613,3.0317 -0.172894,3.77561 -0.9925,4.7091 -0.931805,1.06126 -1.861937,3.39186 -1.940127,4.8613 -0.04935,0.92751 -0.192246,1.83164 -0.395304,2.50122 -0.08942,0.29484 0.07752,0.2914 1.072102,-0.0221 z"
++       id="path847"
++       inkscape:connector-curvature="0" />
++    <path
++       sodipodi:type="star"
++       style="fill:#ffffff;fill-opacity:1.0;stroke:none;stroke-width:1.5;stroke-miterlimit:4;stroke-dasharray:none"
++       id="path814"
++       sodipodi:sides="4"
++       sodipodi:cx="18.854025"
++       sodipodi:cy="172.98837"
++       sodipodi:r1="1.6036172"
++       sodipodi:r2="1.1339285"
++       sodipodi:arg1="1.5707963"
++       sodipodi:arg2="2.3561945"
++       inkscape:flatsided="true"
++       inkscape:rounded="0"
++       inkscape:randomized="0"
++       d="m 18.854025,174.59199 -1.603617,-1.60362 1.603617,-1.60361 1.603617,1.60361 z"
++       transform="matrix(0.23203125,0.40188991,-0.99392962,0.57384553,246.21921,73.888081)" />
++  </g>
++</svg>

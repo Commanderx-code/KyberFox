@@ -1,0 +1,79 @@
+Allow enabling the development helpers and disable CDM verification when MOZILLA_OFFICIAL is set
+---
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -103,9 +103,7 @@ category browser-window-delayed-startup chrome://browser/content/browser-fullScr
+ #ifdef MOZ_DATA_REPORTING
+ category browser-window-delayed-startup moz-src:///browser/modules/DataNotificationInfoBar.sys.mjs DataNotificationInfoBar.init
+ #endif
+-#ifndef MOZILLA_OFFICIAL
+ category browser-window-delayed-startup moz-src:///browser/modules/DevelopmentHelpers.sys.mjs DevelopmentHelpers.init
+-#endif
+ category browser-window-delayed-startup chrome://browser/content/browser-addons.js gExtensionsNotifications.init
+ category browser-window-delayed-startup chrome://browser/content/browser-captivePortal.js CaptivePortalWatcher.delayedStartup
+ 
+diff --git a/browser/modules/DevelopmentHelpers.sys.mjs b/browser/modules/DevelopmentHelpers.sys.mjs
+--- a/browser/modules/DevelopmentHelpers.sys.mjs
++++ b/browser/modules/DevelopmentHelpers.sys.mjs
+@@ -9,7 +9,9 @@
+ 
+ export const DevelopmentHelpers = {
+   init(window) {
+-    this.addRestartShortcut(window);
++    if (Services.prefs.getBoolPref("kyberfox.devHelpers", false)) {
++      this.addRestartShortcut(window);
++    }
+   },
+ 
+   quickRestart() {
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -166,10 +166,9 @@ if CONFIG["MOZ_DATA_REPORTING"]:
+         "DataNotificationInfoBar.sys.mjs",
+     ]
+ 
+-if not CONFIG["MOZILLA_OFFICIAL"]:
+-    MOZ_SRC_FILES += [
+-        "DevelopmentHelpers.sys.mjs",
+-    ]
++MOZ_SRC_FILES += [
++    "DevelopmentHelpers.sys.mjs",
++]
+ 
+ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
+     EXTRA_JS_MODULES += [
+diff --git a/dom/media/gmp/ChromiumCDMAdapter.cpp b/dom/media/gmp/ChromiumCDMAdapter.cpp
+--- a/dom/media/gmp/ChromiumCDMAdapter.cpp
++++ b/dom/media/gmp/ChromiumCDMAdapter.cpp
+@@ -68,7 +68,7 @@ void* ChromiumCdmHostCompat(int aHostInterfaceVersion, void* aUserData) {
+   return aUserData;
+ }
+ 
+-#ifdef MOZILLA_OFFICIAL
++#if 0
+ static cdm::HostFile TakeToCDMHostFile(HostFileData& aHostFileData) {
+   return cdm::HostFile(aHostFileData.mBinary.Path().get(),
+                        aHostFileData.mBinary.TakePlatformFile(),
+@@ -84,7 +84,7 @@ GMPErr ChromiumCDMAdapter::GMPInit(const GMPPlatformAPI* aPlatformAPI) {
+     return GMPGenericErr;
+   }
+ 
+-#ifdef MOZILLA_OFFICIAL
++#if 0
+   // Note: we must call the VerifyCdmHost_0 function if it's present before
+   // we call the initialize function.
+   auto verify = reinterpret_cast<decltype(::VerifyCdmHost_0)*>(
+diff --git a/media/gmp-clearkey/0.1/gmp-clearkey.cpp b/media/gmp-clearkey/0.1/gmp-clearkey.cpp
+--- a/media/gmp-clearkey/0.1/gmp-clearkey.cpp
++++ b/media/gmp-clearkey/0.1/gmp-clearkey.cpp
+@@ -74,7 +74,7 @@ void* CreateCdmInstance(int cdm_interface_version, const char* key_system,
+     return nullptr;
+   }
+ 
+-#ifdef MOZILLA_OFFICIAL
++#if 0
+   // Test that we're able to read the host files.
+   if (!sCanReadHostVerificationFiles) {
+     return nullptr;
