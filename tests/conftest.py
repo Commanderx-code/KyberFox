@@ -58,7 +58,7 @@ FAKE_XPI_NAME = "uBlock0_0.firefox.signed.xpi"
 
 
 # Commit of the fake LibreWolf checkout; set by the fake_sources fixture.
-STATE = {"commit": "0" * 40}
+STATE = {"commit": "0" * 40, "tree": "0" * 40}
 
 
 # Fixed commit dates, so the same files and message always give the same SHA
@@ -91,12 +91,19 @@ def git_init(path, files: dict[str, str], message: str = "seed") -> str:
     return out.stdout.strip()
 
 
+def tree_of(path) -> str:
+    out = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=path, check=True,
+                         capture_output=True, text=True)
+    return out.stdout.strip()
+
+
 def _pins(sha: str) -> Pins:
     return Pins(
         firefox_version=FAKE_VERSION,
         firefox_sha256=sha,
         librewolf_ref="test-ref",
         librewolf_commit=STATE["commit"],
+        librewolf_tree=STATE["tree"],
         ublock_version="0",
         ublock_sha256=FAKE_XPI_SHA,
         gx_commit="0" * 40,
@@ -150,6 +157,7 @@ def fake_sources(tmp_path, tmp_path_factory, fake_tarball, monkeypatch):
         "patches/stale.patch": STALE_PATCH,
         "assets/patches.txt": "patches/good.patch\npatches/stale.patch\n",
     })
+    STATE["tree"] = tree_of(lw)
     repo = tmp_path_factory.mktemp("repo")
     (repo / "patches" / "kyber").mkdir(parents=True)
     (repo / "patches" / "librewolf-keep.txt").write_text(

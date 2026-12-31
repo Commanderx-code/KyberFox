@@ -208,7 +208,7 @@ def _stub_network(monkeypatch, latest="159.0.1"):
 
 def test_cli_check_prints_json(tmp_path, monkeypatch, capsys):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     monkeypatch.setattr(uw, "PINS", pins)
     _stub_network(monkeypatch)
@@ -222,7 +222,7 @@ def test_cli_check_prints_json(tmp_path, monkeypatch, capsys):
 
 def test_bump_runs_assembly_with_allow_failed(tmp_path, monkeypatch):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     _stub_network(monkeypatch)
     monkeypatch.setattr(uw, "fetch_sha256", lambda v: "cc" * 32)
@@ -245,7 +245,7 @@ def test_bump_runs_assembly_with_allow_failed(tmp_path, monkeypatch):
 
 def _bump_setup(tmp_path, monkeypatch):
     pins = tmp_path / "pins.toml"
-    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\n'
+    pins.write_text(PINS_TEXT + '\n[librewolf]\nref = "159.0-1"\ncommit = "c"\ntree = "t"\n'
                     '\n[kyber]\nbuild = 1\ngx_commit = "g"\none_commit = "o"\n')
     _stub_network(monkeypatch)
     monkeypatch.setattr(uw, "fetch_sha256", lambda v: "cc" * 32)

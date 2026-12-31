@@ -6,9 +6,11 @@ sha256 = "179f6e2001555ac363f766f7cd1d846799e134b45f27edf870491ad776fd33e9"
 
 [librewolf]
 # Tag in https://codeberg.org/librewolf/source. The commit is what is trusted;
-# a tag can move.
+# a tag can move. The tree is that commit's `git rev-parse <commit>^{tree}`; it
+# lets the source archive stand in when Codeberg's git server fails.
 ref = "162.0.1-1"
 commit = "a78ec421f627cfd20b61750a5d8898ed49692c25"
+tree = "6332c55b5ecf6d39c82993cb04f0355c56cf4487"
 
 [ublock]
 version = "1.78.2"
