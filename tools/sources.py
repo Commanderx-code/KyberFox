@@ -3,12 +3,13 @@ import hashlib
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import tomllib
 import urllib.request
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 LIBREWOLF_URL = "https://codeberg.org/librewolf/source"
 # The same files as a tarball, for when Codeberg's git server is overloaded.
@@ -139,20 +140,52 @@ def _download_archive(url: str, dest: Path) -> None:
             time.sleep(RETRY_WAIT_S)
 
 
+def _extract_archive(tarball: Path, dest: Path) -> None:
+    """Extract below the archive's one top-level directory into the empty dest."""
+    with tarfile.open(tarball, "r:gz") as tar:
+        members = []
+        for member in tar:
+            parts = PurePosixPath(member.name).parts
+            if any(part.lower() == ".git" for part in parts):
+                raise LibreWolfMismatch(f"the archive holds git metadata: {member.name}")
+            if len(parts) < 2:
+                continue  # the top-level directory
+            if member.islnk():
+                raise LibreWolfMismatch(f"the archive holds a hard link: {member.name}")
+            members.append(member.replace(name="/".join(parts[1:]), deep=False))
+        # The data filter refuses absolute paths, "..", links out of dest and devices.
+        tar.extractall(dest, members=members, filter="data")
+
+
 def _unpack_archive(pins: Pins, dest: Path) -> None:
     """Fill the empty repository dest from the archive, as one local commit.
 
-    fetch_librewolf compares the commit's tree hash with the pin, which covers
-    every file name, mode and byte, as the commit hash does.
+    The files are unpacked outside any repository and compared with the pinned
+    tree hash, which covers every name, mode and byte, before dest sees them.
     """
-    with tempfile.TemporaryDirectory() as tmp:
-        tarball = Path(tmp) / "librewolf.tar.gz"
-        _download_archive(LIBREWOLF_ARCHIVE_URL.format(commit=pins.librewolf_commit), tarball)
-        subprocess.run(["tar", "-xzf", str(tarball), "--strip-components=1", "-C", str(dest)],
-                       check=True)
     git = ["git", "-c", "core.autocrlf=false", "-c", "core.fileMode=true",
-           "-c", "commit.gpgSign=false", "-c", "user.name=kyber-fox",
-           "-c", "user.email=kyber-fox@example.invalid"]
+           "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgSign=false",
+           "-c", "user.name=kyber-fox", "-c", "user.email=kyber-fox@example.invalid"]
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        tarball, files, meta = Path(tmp) / "a.tar.gz", Path(tmp) / "files", Path(tmp) / "meta"
+        _download_archive(LIBREWOLF_ARCHIVE_URL.format(commit=pins.librewolf_commit), tarball)
+        files.mkdir()
+        try:
+            _extract_archive(tarball, files)
+        except tarfile.TarError as exc:
+            raise LibreWolfMismatch(f"unsafe or broken archive: {exc}") from exc
+        subprocess.run(["git", "init", "-q", "--bare", str(meta)], check=True)
+        outside = [*git, f"--git-dir={meta}", f"--work-tree={files}"]
+        subprocess.run([*outside, "add", "-A", "-f"], cwd=files, check=True)
+        actual = subprocess.run([*outside, "write-tree"], cwd=files, check=True,
+                                capture_output=True, text=True).stdout.strip()
+        if actual != pins.librewolf_tree:
+            raise LibreWolfMismatch(
+                f"LibreWolf {pins.librewolf_ref} archive: expected tree "
+                f"{pins.librewolf_tree}, got {actual}"
+            )
+        for path in files.iterdir():
+            path.rename(dest / path.name)
     subprocess.run([*git, "add", "-A", "-f"], cwd=dest, check=True)
     subprocess.run([*git, "commit", "-q", "--no-verify", "-m",
                     f"LibreWolf {pins.librewolf_ref} from its archive"], cwd=dest, check=True)

@@ -1,6 +1,8 @@
 import dataclasses
+import io
 import shutil
 import subprocess
+import tarfile
 
 import pytest
 
@@ -96,6 +98,23 @@ def test_changed_archive_is_refused(tmp_path, monkeypatch):
     with pytest.raises(LibreWolfMismatch, match="expected tree"):
         fetch_librewolf(pins, tmp_path)
     assert not (tmp_path / "librewolf").exists()
+
+
+@pytest.mark.parametrize("name", ["source/.git/config", "source/.GIT/hooks/pre-commit",
+                                  "source/sub/.git", "source/../../evil", "/source/evil"])
+def test_archive_cannot_reach_git_or_leave_its_directory(tmp_path, monkeypatch, name):
+    tarball = tmp_path / "archive.tar.gz"
+    with tarfile.open(tarball, "w:gz") as tar:
+        info = tarfile.TarInfo(name)
+        info.size = 4
+        tar.addfile(info, io.BytesIO(b"evil"))
+    _broken_git_server(monkeypatch, tarball)
+    work = tmp_path / "work"
+    work.mkdir()
+    with pytest.raises(LibreWolfMismatch):
+        fetch_librewolf(pins_newer_firefox(), work)
+    assert list(work.iterdir()) == []
+    assert not (tmp_path / "evil").exists()
 
 
 def test_git_fetch_is_retried_then_given_up(tmp_path, monkeypatch):
