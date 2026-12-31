@@ -1,0 +1,65 @@
+--- a/browser/components/preferences/config/appearance.mjs
++++ b/browser/components/preferences/config/appearance.mjs
+@@ -272,10 +272,23 @@
+   pref: "browser.nova.enabled",
+ });
+ 
++// Kyber Fox: Firefox loads each pane's module on demand, so this module cannot
++// rely on a setting that config/privacy.mjs declares.
++Preferences.addSetting({
++  id: "kyberfoxAppearanceRFP",
++  get: () => Services.prefs.getBoolPref("privacy.resistFingerprinting", false),
++  setup: emitChange => {
++    let observer = { observe: () => emitChange() };
++    Services.prefs.addObserver("privacy.resistFingerprinting", observer);
++    return () =>
++      Services.prefs.removeObserver("privacy.resistFingerprinting", observer);
++  },
++});
++
+ Preferences.addSetting({
+   id: "kyberfoxRFPWarning",
+-  deps: ["kyberfoxRFP"],
+-  visible: ({kyberfoxRFP}) => {
++  deps: ["kyberfoxAppearanceRFP"],
++  visible: ({ kyberfoxAppearanceRFP: kyberfoxRFP }) => {
+     const interval = setInterval(() => {
+       const chooser = document.getElementById("web-appearance-chooser");
+       if (chooser) {
+--- a/browser/components/preferences/config/permissions-data.mjs
++++ b/browser/components/preferences/config/permissions-data.mjs
+@@ -631,11 +631,24 @@
+   onUserClick: () => showPermissionExceptions({ permissionType: "jit" }),
+ });
+ 
++// Kyber Fox: Firefox loads each pane's module on demand, so this module cannot
++// rely on a setting that config/privacy.mjs declares.
++Preferences.addSetting({
++  id: "kyberfoxPermissionsRFP",
++  get: () => Services.prefs.getBoolPref("privacy.resistFingerprinting", false),
++  setup: emitChange => {
++    let observer = { observe: () => emitChange() };
++    Services.prefs.addObserver("privacy.resistFingerprinting", observer);
++    return () =>
++      Services.prefs.removeObserver("privacy.resistFingerprinting", observer);
++  },
++});
++
+ Preferences.addSetting({
+   id: "canvasSettingsButton",
+   onUserClick: () => showPermissionExceptions({ permissionType: "canvas" }),
+   deps: [
+-    "resistFingerprinting",
++    "kyberfoxPermissionsRFP",
+     "etpCustomFingerprintingProtectionEnabled",
+     "fingerprintingProtectionOverrides",
+     "baselineFingerprintingProtectionEnabled",
+@@ -643,7 +656,7 @@
+   ],
+   visible: deps => {
+     return (
+-      deps.resistFingerprinting.value ||
++      deps.kyberfoxPermissionsRFP.value ||
+       lazy.SitePermissions._computeCanvasImageExtractionEnabled()
+     );
+   },
