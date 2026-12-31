@@ -113,10 +113,13 @@ jobs:
 
       - name: Keep core dumps
         # A crash of the browser otherwise leaves only "killed by SIGSEGV".
+        # The tests run without gdb too, so a failure here does not stop them.
+        continue-on-error: true
         run: |
-          sudo apt-get install -y -q gdb
           mkdir -p "$RUNNER_TEMP/cores"
           sudo sysctl -w "kernel.core_pattern=$RUNNER_TEMP/cores/%e.%p"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends gdb
 
       - name: xpcshell tests
         working-directory: work/tree
