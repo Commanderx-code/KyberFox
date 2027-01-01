@@ -50,6 +50,18 @@ function applyCfgRemoteSettingsAllowLists() {
 }
 applyCfgRemoteSettingsAllowLists();
 
+// kyberfox.cfg keeps the search configuration on version 2, the one its allow
+// list names. Firefox 163 turns version 3 on by default, so apply the lock here.
+function applyCfgSearchConfigVersion() {
+  let [, value] = shippedCfg().match(
+    /lockPref\("browser\.search\.configV3\.featureGate",\s*(true|false)\)/
+  );
+  Services.prefs
+    .getDefaultBranch("")
+    .setBoolPref("browser.search.configV3.featureGate", value == "true");
+}
+applyCfgSearchConfigVersion();
+
 updateAppInfo({
   name: "XPCShell",
   ID: "xpcshell@tests.mozilla.org",
