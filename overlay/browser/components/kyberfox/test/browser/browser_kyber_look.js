@@ -5,6 +5,9 @@
 
 // The Kyber look: the Kyber Crystal, Crimson and Azure themes, the default
 // and fallback rules, the one-time move from Ember, and the glow switch.
+const { NewTabPagePreloading } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs"
+);
 const { KyberThemes } = ChromeUtils.importESModule(
   "resource:///modules/KyberThemes.sys.mjs"
 );

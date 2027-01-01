@@ -498,7 +498,7 @@ add_task(async function test_panel_rows_fit_and_line_up() {
         rowLeft,
         `${kind} lines up with the workspace names`
       );
-      let icon = btn.querySelector(".toolbarbutton-icon");
+      let icon = btn.querySelector(".toolbarbutton-icon-image");
       Assert.ok(
         icon.getAttribute("src") && icon.getBoundingClientRect().width > 0,
         `${kind} has an icon`
